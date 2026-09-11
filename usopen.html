@@ -475,7 +475,7 @@ const DEFAULTS = {
   USOPEN_HS_GAME: '"Push Back"',
   USOPEN_HS_GRADES: '9th – 12th',
   USOPEN_HS_DATES: 'March 16–18',
-  USOPEN_HS_FEE: '$800',
+  USOPEN_HS_FEE: '$900',
   USOPEN_HS_DETAILS: 'Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Push Back" game. Registration fee covers the full multi-day event including all matches and awards ceremony.',
   USOPEN_HS_REG_URL: '',
   USOPEN_HS_SCHEDULE_URL: 'https://create-found.org/documents/12026USOHS-VRCScheduleofEvents_002.pdf',
@@ -483,7 +483,7 @@ const DEFAULTS = {
   USOPEN_MS_GAME: '"Push Back"',
   USOPEN_MS_GRADES: '6th – 9th',
   USOPEN_MS_DATES: 'March 19–21',
-  USOPEN_MS_FEE: '$800',
+  USOPEN_MS_FEE: '$900',
   USOPEN_MS_DETAILS: 'Middle school teams compete in the same "Push Back" game as high school in a division tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.',
   USOPEN_MS_REG_URL: '',
   USOPEN_MS_SCHEDULE_URL: 'https://create-found.org/documents/22026USOMS-VRCScheduleofEvents_002.pdf',
@@ -491,7 +491,7 @@ const DEFAULTS = {
   USOPEN_IQMS_GAME: '"Mix and Match"',
   USOPEN_IQMS_GRADES: '6th – 8th',
   USOPEN_IQMS_DATES: 'March 26–28',
-  USOPEN_IQMS_FEE: '$700',
+  USOPEN_IQMS_FEE: '$800',
   USOPEN_IQMS_DETAILS: 'An introductory robotics program focused on cooperative play and teamwork. The "Mix and Match" game emphasizes collaboration and creative problem solving for middle school students.',
   USOPEN_IQMS_REG_URL: '',
   USOPEN_IQMS_SCHEDULE_URL: 'https://create-found.org/documents/42026VEXIQMiddleSchool-USOSchedule_001.pdf',
@@ -499,7 +499,7 @@ const DEFAULTS = {
   USOPEN_IQEL_GAME: '"Mix and Match"',
   USOPEN_IQEL_GRADES: '4th – 6th',
   USOPEN_IQEL_DATES: 'March 26–28',
-  USOPEN_IQEL_FEE: '$700',
+  USOPEN_IQEL_FEE: '$800',
   USOPEN_IQEL_DETAILS: 'The perfect on-ramp to competitive robotics for elementary students. Teams work together in the "Mix and Match" game, building teamwork and a love of engineering from an early age.',
   USOPEN_IQEL_REG_URL: '',
   USOPEN_IQEL_SCHEDULE_URL: 'https://create-found.org/documents/52026VEXIQElementarySchool-USOSchedule_002.pdf',
@@ -617,18 +617,32 @@ function applyConfig(cfg) {
   document.getElementById('venue-address').innerHTML   = cfg.USOPEN_VENUE_ADDRESS;
   document.getElementById('venue-map-link').href       = cfg.USOPEN_VENUE_MAP_URL;
 
-  // Hotel / contact
-  document.getElementById('hotel-desc').textContent    = cfg.USOPEN_HOTEL_DESC;
+  // Hotel / contact — hotel-desc / hotel-*-link were removed when hotels
+  // switched to the Unleash CB page; only update nodes that still exist.
   const email = cfg.USOPEN_CONTACT_EMAIL;
-  const phone = cfg.USOPEN_CONTACT_PHONE;
-  document.getElementById('hotel-email-link').href        = `mailto:${email}`;
-  document.getElementById('hotel-email-link').textContent = email;
-  document.getElementById('hotel-phone-link').href        = `tel:${phone.replace(/\D/g,'')}`;
-  document.getElementById('hotel-phone-link').textContent = phone;
-  document.getElementById('contact-email').href           = `mailto:${email}`;
-  document.getElementById('contact-email').textContent    = email;
-  document.getElementById('contact-phone').href           = `tel:${phone.replace(/\D/g,'')}`;
-  document.getElementById('contact-phone').textContent    = phone;
+  const phone = cfg.USOPEN_CONTACT_PHONE || '';
+  const hotelDesc = document.getElementById('hotel-desc');
+  if (hotelDesc) hotelDesc.textContent = cfg.USOPEN_HOTEL_DESC || '';
+  const hotelEmail = document.getElementById('hotel-email-link');
+  if (hotelEmail) {
+    if (email) hotelEmail.href = `mailto:${email}`;
+    hotelEmail.textContent = email || '';
+  }
+  const hotelPhone = document.getElementById('hotel-phone-link');
+  if (hotelPhone) {
+    if (phone) hotelPhone.href = `tel:${phone.replace(/\D/g,'')}`;
+    hotelPhone.textContent = phone;
+  }
+  const contactEmail = document.getElementById('contact-email');
+  if (contactEmail) {
+    if (email) contactEmail.href = `mailto:${email}`;
+    contactEmail.textContent = email || '';
+  }
+  const contactPhone = document.getElementById('contact-phone');
+  if (contactPhone) {
+    if (phone) contactPhone.href = `tel:${phone.replace(/\D/g,'')}`;
+    contactPhone.textContent = phone;
+  }
 
   // Volunteer links
   document.getElementById('vol-hs-link').href = cfg.USOPEN_VOL_HS_URL;
@@ -676,13 +690,13 @@ async function fetchConfig(exportUrl) {
 
 (async function init() {
   let activeCfg = DEFAULTS;
-  applyConfig(activeCfg);
+  try { applyConfig(activeCfg); } catch (e) { console.warn('applyConfig defaults', e); }
   const urlToTry = localStorage.getItem('create_config_url') || EXPORT_URL;
   try {
     activeCfg = await fetchConfig(urlToTry);
     applyConfig(activeCfg);
   } catch(e) {
-    // silently use defaults
+    console.warn('config load failed, using defaults', e);
   }
   buildHistory(activeCfg.USOPEN_RESULTS_URL || '');
 })();
