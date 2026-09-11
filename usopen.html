@@ -457,7 +457,7 @@ const DOC_ID = '1wyqrgNmWsAuQvwmqUBDHZ1ZvgmkDLCXBBRU9XQSZxjc';
 const EXPORT_URL = `https://docs.google.com/document/d/${DOC_ID}/export?format=txt`;
 
 const DEFAULTS = {
-  SEASON_YEAR: '2026',
+  SEASON_YEAR: '2027',
   DONATE_URL: 'donate.html',
   CONTACT_URL: 'contact.html',
   LEGAL_URL: 'legal.html',
@@ -529,6 +529,8 @@ const DEFAULTS = {
 
 function parseConfig(text) {
   const cfg = {...DEFAULTS};
+  // Strip UTF-8 BOM Google sometimes prefixes
+  text = text.replace(/^\uFEFF/, '');
   text.split(/\r?\n/).forEach(line => {
     line = line.trim();
     if (!line || line.startsWith('#')) return;
@@ -542,7 +544,7 @@ function parseConfig(text) {
 }
 
 function applyConfig(cfg) {
-  const year = cfg.SEASON_YEAR || '2026';
+  const year = cfg.SEASON_YEAR || '2027';
   cfg = Object.fromEntries(Object.entries(cfg).map(([k, v]) =>
     [k, typeof v === 'string' ? v.replaceAll('{YEAR}', year) : v]
   ));
@@ -644,12 +646,32 @@ function applyConfig(cfg) {
   setHref('footer-board',    cfg.BOARD_URL);
 }
 
-async function fetchConfig(url) {
-  const res = await fetch(url, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
-  if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) throw new Error('private');
-  return parseConfig(text);
+async function fetchConfig(exportUrl) {
+  // Prefer same-origin proxy on Vercel (avoids Google CORS/redirect issues).
+  // Fall back to the Google export URL for local file:// or static servers.
+  const candidates = [];
+  if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    candidates.push(`/api/config?t=${Date.now()}`);
+  } else if (location.protocol.startsWith('http')) {
+    // Local http server: try proxy first (vercel dev), then direct
+    candidates.push(`/api/config?t=${Date.now()}`);
+  }
+  candidates.push(exportUrl.includes('?') ? `${exportUrl}&t=${Date.now()}` : `${exportUrl}?t=${Date.now()}`);
+
+  let lastErr;
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url); // no cache:'no-cache' — that header triggers CORS preflight
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      // Drive export returns HTML when doc is private — detect and reject
+      if (text.trim().startsWith('<!') || text.trim().toLowerCase().startsWith('<html')) throw new Error('private');
+      return parseConfig(text);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('fetch failed');
 }
 
 (async function init() {

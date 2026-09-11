@@ -461,15 +461,16 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <script>
 // ── The doc ID — update this if you ever move the config to a new doc ──
 const DOC_ID = '1wyqrgNmWsAuQvwmqUBDHZ1ZvgmkDLCXBBRU9XQSZxjc';
+// Direct Google export (fallback). Production prefers /api/config proxy.
 const EXPORT_URL = `https://docs.google.com/document/d/${DOC_ID}/export?format=txt`;
 
 // ── DEFAULTS (fallback if doc is unreachable) ──
 const DEFAULTS = {
-  SEASON_YEAR:'2026',
+  SEASON_YEAR:'2027',
   SITE_TAGLINE:"Inspiring Tomorrow's Engineers",
   SITE_SUBHEADING:'Competitive robotics that builds technical skills, teamwork, and leadership in students from middle school through high school.',
   ANN_1_BADGE:'Live',   ANN_1_TITLE:'U.S. Open Webcast — Watch the competition live online', ANN_1_URL:'https://create-webcast.netlify.app/home',
-  ANN_2_BADGE:'VEX',    ANN_2_TITLE:'{YEAR} VEX Robotics U.S. Open — RECF Achieve High School, Middle School & RECF Engage', ANN_2_URL:'usopen.html',
+  ANN_2_BADGE:'CREATE U.S. OPEN TOURNAMENT PAGE', ANN_2_TITLE:'{YEAR} RECF U.S. Open — RECF Achieve for High School and Middle School & RECF Engage for Middle School and Elementary', ANN_2_URL:'usopen.html',
   BANNER_TITLE:'The U.S. Open Robotics Championship',
   BANNER_SUBTITLE:'Our signature annual event — celebrating the accomplishments of teams from across the country.',
   SPONSOR_1_NAME:'Cloverdale Manufacturing',                  SPONSOR_1_LOCATION:'Omaha, NE',         SPONSOR_1_TIER:'Presenting',
@@ -487,6 +488,8 @@ const DEFAULTS = {
 // ── PARSE plain-text config ──
 function parseConfig(text) {
   const cfg = {...DEFAULTS};
+  // Strip UTF-8 BOM Google sometimes prefixes
+  text = text.replace(/^\uFEFF/, '');
   text.split(/\r?\n/).forEach(line => {
     line = line.trim();
     if (!line || line.startsWith('#')) return;
@@ -502,7 +505,7 @@ function parseConfig(text) {
 // ── APPLY config to DOM ──
 function applyConfig(cfg) {
   // Replace {YEAR} in all string values with SEASON_YEAR so the doc only needs one year field
-  const year = cfg.SEASON_YEAR || '2026';
+  const year = cfg.SEASON_YEAR || '2027';
   cfg = Object.fromEntries(Object.entries(cfg).map(([k, v]) =>
     [k, typeof v === 'string' ? v.replaceAll('{YEAR}', year) : v]
   ));
@@ -582,12 +585,31 @@ function applyConfig(cfg) {
 
 // ── FETCH from Google Drive export URL ──
 async function fetchConfig(exportUrl) {
-  const res = await fetch(exportUrl, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = await res.text();
-  // Drive export returns HTML when doc is private — detect and reject
-  if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) throw new Error('private');
-  return parseConfig(text);
+  // Prefer same-origin proxy on Vercel (avoids Google CORS/redirect issues).
+  // Fall back to the Google export URL for local file:// or static servers.
+  const candidates = [];
+  if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    candidates.push(`/api/config?t=${Date.now()}`);
+  } else if (location.protocol.startsWith('http')) {
+    // Local http server: try proxy first (vercel dev), then direct
+    candidates.push(`/api/config?t=${Date.now()}`);
+  }
+  candidates.push(exportUrl.includes('?') ? `${exportUrl}&t=${Date.now()}` : `${exportUrl}?t=${Date.now()}`);
+
+  let lastErr;
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url); // no cache:'no-cache' — that header triggers CORS preflight
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      // Drive export returns HTML when doc is private — detect and reject
+      if (text.trim().startsWith('<!') || text.trim().toLowerCase().startsWith('<html')) throw new Error('private');
+      return parseConfig(text);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('fetch failed');
 }
 
 // ── SAVE doc URL from setup form ──
