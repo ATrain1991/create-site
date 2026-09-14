@@ -247,34 +247,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     <div class="division-card" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
-          <span class="div-level">High School</span>
-          <h3>RECF Achieve High School</h3>
-          <p class="div-game" id="hs-game">"Push Back"</p>
-        </div>
-        <span class="div-chevron">⌄</span>
-      </div>
-      <div class="div-meta">
-        <div class="div-row"><span>Grades</span><span id="hs-grades">9th – 12th</span></div>
-        <div class="div-row"><span>Dates</span><span id="hs-dates">March 16–18</span></div>
-      </div>
-      <div>
-        <div class="div-fee-label">Registration Fee</div>
-        <div class="div-fee" id="hs-fee">$800</div>
-      </div>
-      <div class="div-expand">
-        <div class="div-expand-inner">
-          <p class="div-details-text" id="hs-details">Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Push Back" game. Registration fee covers the full multi-day event including all matches and awards ceremony.</p>
-          <div class="div-btn-row">
-            <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
-            <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="division-card" onclick="toggleDiv(this)">
-      <div class="div-header">
-        <div class="div-header-left">
           <span class="div-level">Middle School</span>
           <h3>RECF Achieve Middle School</h3>
           <p class="div-game" id="ms-game">"Push Back"</p>
@@ -295,6 +267,34 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
           <div class="div-btn-row">
             <a id="ms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="ms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="division-card" onclick="toggleDiv(this)">
+      <div class="div-header">
+        <div class="div-header-left">
+          <span class="div-level">High School</span>
+          <h3>RECF Achieve High School</h3>
+          <p class="div-game" id="hs-game">"Push Back"</p>
+        </div>
+        <span class="div-chevron">⌄</span>
+      </div>
+      <div class="div-meta">
+        <div class="div-row"><span>Grades</span><span id="hs-grades">9th – 12th</span></div>
+        <div class="div-row"><span>Dates</span><span id="hs-dates">March 16–18</span></div>
+      </div>
+      <div>
+        <div class="div-fee-label">Registration Fee</div>
+        <div class="div-fee" id="hs-fee">$800</div>
+      </div>
+      <div class="div-expand">
+        <div class="div-expand-inner">
+          <p class="div-details-text" id="hs-details">Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Push Back" game. Registration fee covers the full multi-day event including all matches and awards ceremony.</p>
+          <div class="div-btn-row">
+            <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
+            <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
         </div>
       </div>
@@ -418,15 +418,15 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <div class="vol-grid">
     <div class="vol-card">
       <div class="vol-icon">🏟</div>
-      <h3>RECF Achieve High School</h3>
-      <p id="vol-hs-desc">Referees, scorekeepers, and event staff for the high school tournament.</p>
-      <a id="vol-hs-link" href="https://signup.com/go/fbdjpuL" target="_blank" class="btn btn-ghost" style="border-radius:30px;font-size:13px;padding:10px 24px;margin-top:8px;text-align:center;">Sign Up →</a>
-    </div>
-    <div class="vol-card">
-      <div class="vol-icon">🏟</div>
       <h3>RECF Achieve Middle School</h3>
       <p id="vol-ms-desc">Referees, scorekeepers, and event staff for the middle school tournament.</p>
       <a id="vol-ms-link" href="https://signup.com/go/RHOyWgz" target="_blank" class="btn btn-ghost" style="border-radius:30px;font-size:13px;padding:10px 24px;margin-top:8px;text-align:center;">Sign Up →</a>
+    </div>
+    <div class="vol-card">
+      <div class="vol-icon">🏟</div>
+      <h3>RECF Achieve High School</h3>
+      <p id="vol-hs-desc">Referees, scorekeepers, and event staff for the high school tournament.</p>
+      <a id="vol-hs-link" href="https://signup.com/go/fbdjpuL" target="_blank" class="btn btn-ghost" style="border-radius:30px;font-size:13px;padding:10px 24px;margin-top:8px;text-align:center;">Sign Up →</a>
     </div>
     <div class="vol-card">
       <div class="vol-icon">🏟</div>
@@ -562,8 +562,8 @@ function applyConfig(cfg) {
 
   // Divisions — summary fields
   const divs = [
-    {pfx:'hs',   detailId:'hs-details',   regId:'hs-reg-link',   schedId:'hs-sched-link'},
     {pfx:'ms',   detailId:'ms-details',   regId:'ms-reg-link',   schedId:'ms-sched-link'},
+    {pfx:'hs',   detailId:'hs-details',   regId:'hs-reg-link',   schedId:'hs-sched-link'},
     {pfx:'iqms', detailId:'iqms-details', regId:'iqms-reg-link', schedId:'iqms-sched-link'},
     {pfx:'iqel', detailId:'iqel-details', regId:'iqel-reg-link', schedId:'iqel-sched-link'},
   ];
