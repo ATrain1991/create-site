@@ -76,7 +76,8 @@ section{position:relative;width:100%;overflow:hidden;}
 .div-fee{font-size:22px;font-weight:600;color:#fff;margin-top:8px;}
 .div-fee-label{font-size:11px;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;}
 .div-expand{max-height:0;overflow:hidden;transition:max-height .35s ease;}
-.division-card.open .div-expand{max-height:400px;}
+.division-card.open .div-expand{max-height:2400px;}
+.div-docs:empty{display:none;}
 .div-expand-inner{border-top:1px solid #222;margin-top:12px;padding-top:16px;display:flex;flex-direction:column;gap:12px;}
 .div-details-text{font-size:13px;font-weight:300;color:rgba(255,255,255,.52);line-height:1.7;}
 .div-btn-row{display:flex;gap:10px;flex-wrap:wrap;}
@@ -196,7 +197,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   </a>
   <ul class="nav-links">
     <li><a href="#divisions">Divisions</a></li>
-    <li><a href="#documents">Documents</a></li>
     <li><a href="#venue">Venue</a></li>
     <li><a href="#volunteers">Volunteer</a></li>
     <li><a href="index.html#sponsors">Sponsors</a></li>
@@ -209,7 +209,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
   <a href="#divisions" class="mm-link">Divisions</a>
-  <a href="#documents" class="mm-link">Documents</a>
   <a href="#venue" class="mm-link">Venue</a>
   <a href="#volunteers" class="mm-link">Volunteer</a>
   <a href="index.html#sponsors" class="mm-link">Sponsors</a>
@@ -268,6 +267,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
             <a id="ms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="ms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
+          <div class="div-btn-row div-docs" id="ms-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
     </div>
@@ -296,6 +296,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
             <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
+          <div class="div-btn-row div-docs" id="hs-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
     </div>
@@ -324,6 +325,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
             <a id="iqms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="iqms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
+          <div class="div-btn-row div-docs" id="iqms-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
     </div>
@@ -352,18 +354,12 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
             <a id="iqel-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="iqel-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
+          <div class="div-btn-row div-docs" id="iqel-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
     </div>
 
   </div>
-</section>
-
-<!-- DOCUMENTS -->
-<section id="documents" class="sec-pad" style="background:#080808;">
-  <p class="section-eyebrow">Downloads</p>
-  <h2 class="section-title">Event Documents</h2>
-  <div class="docs-grid" id="docs-grid"></div>
 </section>
 
 <!-- VENUE -->
@@ -527,6 +523,38 @@ const DEFAULTS = {
   USOPEN_VOL_IQ_URL: 'https://signup.com/go/hFOzfKH',
 };
 
+
+function escText(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escAttr(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+// Labels such as "Event Schedules", "Schedule", or "Agenda" are covered by View Schedule.
+function isScheduleDocLabel(label) {
+  return /\b(schedules?|agendas?)\b/i.test(label || '');
+}
+function isRealDocUrl(url) {
+  if (!url) return false;
+  if (/REPLACE_WITH_YOUR_FILE_ID/i.test(url)) return false;
+  return true;
+}
+function renderEventDocLinks(cfg) {
+  const links = [];
+  let d = 1;
+  while (cfg[`USOPEN_DOC_${d}_LABEL`]) {
+    const label = cfg[`USOPEN_DOC_${d}_LABEL`];
+    const url = cfg[`USOPEN_DOC_${d}_URL`] || '';
+    if (!isScheduleDocLabel(label) && isRealDocUrl(url)) {
+      links.push(
+        `<a class="div-sched-btn" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escText(label)} →</a>`
+      );
+    }
+    d++;
+  }
+  return links.join('');
+}
+
 function parseConfig(text) {
   const cfg = {...DEFAULTS};
   // Strip UTF-8 BOM Google sometimes prefixes
@@ -584,32 +612,15 @@ function applyConfig(cfg) {
     else { schedEl.style.display = 'none'; }
   });
 
-  // Documents
-  const iconMap = {
-    PDF:  {emoji:'📄', cls:'pdf'},
-    DOC:  {emoji:'📝', cls:'doc'},
-    FORM: {emoji:'📋', cls:'form'},
-    SHEET:{emoji:'📊', cls:'sheet'},
-    LINK: {emoji:'🔗', cls:'link'},
-  };
-  const grid = document.getElementById('docs-grid');
-  grid.innerHTML = '';
-  let d = 1;
-  while (cfg[`USOPEN_DOC_${d}_LABEL`]) {
-    const label   = cfg[`USOPEN_DOC_${d}_LABEL`];
-    const url     = cfg[`USOPEN_DOC_${d}_URL`];
-    const type    = (cfg[`USOPEN_DOC_${d}_TYPE`] || 'LINK').toUpperCase();
-    const icon    = iconMap[type] || iconMap.LINK;
-    const noUrl   = !url;
-    grid.innerHTML += `
-      <a class="doc-card" href="${noUrl ? '#' : url}" ${noUrl ? '' : 'target="_blank"'}
-         style="${noUrl ? 'opacity:.4;cursor:default;pointer-events:none' : ''}">
-        <div class="doc-icon ${icon.cls}">${icon.emoji}</div>
-        <div class="doc-info"><h4>${label}</h4><span>${noUrl ? 'Coming soon' : type}</span></div>
-        <span class="doc-arrow">${noUrl ? '–' : '↗'}</span>
-      </a>`;
-    d++;
-  }
+  // Event-wide documents live on each division card, next to View Schedule / Register.
+  // Schedule-named USOPEN_DOC entries are skipped (View Schedule already covers them)
+  // and are not rendered as a separate section. Empty and placeholder URLs are skipped.
+  // A new non-schedule USOPEN_DOC_* from the config doc shows up here automatically.
+  const eventDocsHtml = renderEventDocLinks(cfg);
+  ['ms', 'hs', 'iqms', 'iqel'].forEach(pfx => {
+    const el = document.getElementById(`${pfx}-docs`);
+    if (el) el.innerHTML = eventDocsHtml;
+  });
 
   // Venue
   document.getElementById('venue-name').textContent    = cfg.USOPEN_VENUE_NAME;
