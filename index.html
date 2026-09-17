@@ -189,6 +189,11 @@ section{position:relative;width:100%;overflow:hidden;}
 .resource-info h4{font-size:15px;font-weight:500;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .resource-info span{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;}
 .resource-arrow{font-size:18px;color:rgba(255,255,255,.25);flex-shrink:0;}
+.program-card-main{display:flex;flex-direction:column;gap:14px;flex:1;text-decoration:none;color:inherit;}
+.program-docs{display:flex;flex-wrap:wrap;gap:8px;}
+.program-docs:empty{display:none;}
+.prog-doc-link{display:inline-block;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:30px;padding:8px 16px;font-size:12px;font-weight:500;text-decoration:none;transition:opacity .15s;}
+.prog-doc-link:hover{opacity:.85;}
 
 /* FOOTER */
 footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
@@ -353,9 +358,9 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <p class="section-eyebrow">Competitions</p>
   <h2 class="section-title">Our Programs</h2>
   <div class="programs-grid">
-    <a class="program-card" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">High School</span><h3>RECF Achieve High School</h3><p>VEX Robotics Competition for high school students. Game-based engineering challenges demanding design, build, and programming excellence.</p><span class="prog-tag">Grades 9–12</span></a>
-    <a class="program-card" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Middle School</span><h3>RECF Achieve Middle School</h3><p>VEX Robotics Competition adapted for middle schoolers. Builds foundational STEM skills through hands-on competitive robotics.</p><span class="prog-tag">Grades 6–8</span></a>
-    <a class="program-card" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Elementary &amp; Middle</span><h3>RECF Engage</h3><p>An introductory robotics program focused on cooperative play and team dynamics — the perfect on-ramp to a lifelong love of engineering.</p><span class="prog-tag">Grades 4–8</span></a>
+    <a class="program-card" id="prog-hs" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">High School</span><h3>RECF Achieve High School</h3><p>VEX Robotics Competition for high school students. Game-based engineering challenges demanding design, build, and programming excellence.</p><span class="prog-tag">Grades 9–12</span></a>
+    <a class="program-card" id="prog-ms" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Middle School</span><h3>RECF Achieve Middle School</h3><p>VEX Robotics Competition adapted for middle schoolers. Builds foundational STEM skills through hands-on competitive robotics.</p><span class="prog-tag">Grades 6–8</span></a>
+    <a class="program-card" id="prog-engage" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Elementary &amp; Middle</span><h3>RECF Engage</h3><p>An introductory robotics program focused on cooperative play and team dynamics — the perfect on-ramp to a lifelong love of engineering.</p><span class="prog-tag">Grades 4–8</span></a>
   </div>
 </section>
 
@@ -486,6 +491,68 @@ const DEFAULTS = {
 };
 
 // ── PARSE plain-text config ──
+
+function escText(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escAttr(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+// Real resources whose label names one program or the U.S. Open move onto that card.
+// Placeholders and the org-wide volunteer handbook stay in Resources.
+function eventResourceTargets(label, url) {
+  if (!url || /REPLACE_WITH/i.test(url)) return null;
+  const l = String(label || '').toLowerCase();
+  const namesUsOpen = /\bu\.?\s*s\.?\s*open\b|\busopen\b/.test(l);
+  if (/\bvolunteer\b/.test(l) && !namesUsOpen) return null;
+  if (namesUsOpen) return ['prog-hs', 'prog-ms', 'prog-engage'];
+  const targets = [];
+  if (/achieve/.test(l) && /high\s*school/.test(l)) targets.push('prog-hs');
+  else if (/achieve/.test(l) && /middle\s*school/.test(l)) targets.push('prog-ms');
+  else if (/\bengage\b/.test(l)) targets.push('prog-engage');
+  return targets.length ? targets : null;
+}
+function ensureProgramDocsHost(card) {
+  if (!card) return null;
+  if (card.dataset.docsReady === '1') return card;
+  if (card.tagName === 'A') {
+    const div = document.createElement('div');
+    div.className = 'program-card';
+    div.id = card.id;
+    div.dataset.docsReady = '1';
+    const main = document.createElement('a');
+    main.className = 'program-card-main';
+    main.href = card.getAttribute('href') || 'usopen.html';
+    main.innerHTML = card.innerHTML;
+    const docs = document.createElement('div');
+    docs.className = 'program-docs';
+    div.appendChild(main);
+    div.appendChild(docs);
+    card.replaceWith(div);
+    return div;
+  }
+  card.dataset.docsReady = '1';
+  if (!card.querySelector('.program-docs')) {
+    const docs = document.createElement('div');
+    docs.className = 'program-docs';
+    card.appendChild(docs);
+  }
+  return card;
+}
+function attachProgramResource(label, url, targets) {
+  let attached = false;
+  targets.forEach(id => {
+    const host = ensureProgramDocsHost(document.getElementById(id));
+    if (!host) return;
+    const docs = host.querySelector('.program-docs');
+    if (!docs) return;
+    docs.insertAdjacentHTML('beforeend',
+      `<a class="prog-doc-link" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">${escText(label)} →</a>`);
+    attached = true;
+  });
+  return attached;
+}
+
 function parseConfig(text) {
   const cfg = {...DEFAULTS};
   // Strip UTF-8 BOM Google sometimes prefixes
@@ -542,7 +609,8 @@ function applyConfig(cfg) {
     sc.innerHTML += `<div class="sponsor-tier"><p class="tier-label">${tier} Sponsors</p><div class="tier-logos">${cards}</div></div>`;
   });
 
-  // Resources
+  // Resources. Event-specific items with real URLs are linked from the matching
+  // program card instead of this generic section. Placeholders stay here.
   const iconMap = {
     PDF:  {emoji:'📄', cls:'pdf'},
     DOC:  {emoji:'📝', cls:'doc'},
@@ -550,14 +618,21 @@ function applyConfig(cfg) {
     SHEET:{emoji:'📊', cls:'sheet'},
     LINK: {emoji:'🔗', cls:'link'},
   };
+  document.querySelectorAll('.program-docs').forEach(el => { el.innerHTML = ''; });
   const rg = document.getElementById('resources-grid');
   rg.innerHTML = '';
   let r = 1;
+  let shown = 0;
   while (cfg[`RESOURCE_${r}_LABEL`]) {
     const label = cfg[`RESOURCE_${r}_LABEL`];
     const url   = cfg[`RESOURCE_${r}_URL`];
     const type  = (cfg[`RESOURCE_${r}_TYPE`] || 'LINK').toUpperCase();
     const icon  = iconMap[type] || iconMap.LINK;
+    const targets = eventResourceTargets(label, url);
+    if (targets && attachProgramResource(label, url, targets)) {
+      r++;
+      continue;
+    }
     const placeholder = url && url.includes('REPLACE_WITH');
     rg.innerHTML += `
       <a class="resource-card" href="${placeholder ? '#' : url}" target="${placeholder ? '' : '_blank'}"
@@ -569,11 +644,17 @@ function applyConfig(cfg) {
         </div>
         <span class="resource-arrow">↗</span>
       </a>`;
+    shown++;
     r++;
   }
-  // Hide the section entirely if no resources defined
+  // Hide the section entirely if nothing remains in the general list
   const resourcesSection = document.getElementById('resources');
-  if (resourcesSection) resourcesSection.style.display = r > 1 ? '' : 'none';
+  const showResources = shown > 0;
+  if (resourcesSection) resourcesSection.style.display = showResources ? '' : 'none';
+  document.querySelectorAll('a[href="#resources"]').forEach(a => {
+    const li = a.closest('li');
+    (li || a).style.display = showResources ? '' : 'none';
+  });
 
   // Links
   const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
