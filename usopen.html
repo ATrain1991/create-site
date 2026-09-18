@@ -475,6 +475,7 @@ const DEFAULTS = {
   USOPEN_HS_DETAILS: 'Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Pinnacle" game. Registration fee covers the full multi-day event including all matches and awards ceremony.',
   USOPEN_HS_REG_URL: '',
   USOPEN_HS_SCHEDULE_URL: 'https://docs.google.com/document/d/13VveAIuLXsUcn6Ky_XLuLPn57QW_v3Ay/edit?usp=sharing',
+  USOPEN_HS_QUAL_URL: 'https://docs.google.com/document/d/12bsIgIZuqn415tQ8Kq2DOBvI9yGvAqSSjlJnbqWvomc/edit?usp=sharing',
 
   USOPEN_MS_GAME: '"Pinnacle"',
   USOPEN_MS_GRADES: '6th – 9th',
@@ -483,6 +484,7 @@ const DEFAULTS = {
   USOPEN_MS_DETAILS: 'Middle school teams compete in the same "Pinnacle" game as high school in a division tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.',
   USOPEN_MS_REG_URL: '',
   USOPEN_MS_SCHEDULE_URL: 'https://docs.google.com/document/d/1EZpvEwoZWpwMiWQrLwPFrwDU7sgz33Un/edit?usp=sharing',
+  USOPEN_MS_QUAL_URL: 'https://docs.google.com/document/d/12bsIgIZuqn415tQ8Kq2DOBvI9yGvAqSSjlJnbqWvomc/edit?usp=sharing',
 
   USOPEN_IQMS_GAME: '"Tier Takeover"',
   USOPEN_IQMS_GRADES: '6th – 8th',
@@ -491,6 +493,7 @@ const DEFAULTS = {
   USOPEN_IQMS_DETAILS: 'An introductory robotics program focused on cooperative play and teamwork. The "Tier Takeover" game emphasizes collaboration and creative problem solving for middle school students.',
   USOPEN_IQMS_REG_URL: '',
   USOPEN_IQMS_SCHEDULE_URL: 'https://docs.google.com/document/d/12okbXzoUqdsKp9x4AUjM7k5hoQx-sqRu/edit?usp=sharing',
+  USOPEN_IQMS_QUAL_URL: 'https://docs.google.com/document/d/1cKvMAGdLi8hkk78I5vTs6cCHkdvcpNojk5J23njIh4c/edit?usp=sharing',
 
   USOPEN_IQEL_GAME: '"Tier Takeover"',
   USOPEN_IQEL_GRADES: '4th – 6th',
@@ -499,8 +502,11 @@ const DEFAULTS = {
   USOPEN_IQEL_DETAILS: 'The perfect on-ramp to competitive robotics for elementary students. Teams work together in the "Tier Takeover" game, building teamwork and a love of engineering from an early age.',
   USOPEN_IQEL_REG_URL: '',
   USOPEN_IQEL_SCHEDULE_URL: 'https://docs.google.com/document/d/12okbXzoUqdsKp9x4AUjM7k5hoQx-sqRu/edit?usp=sharing',
+  USOPEN_IQEL_QUAL_URL: 'https://docs.google.com/document/d/1cKvMAGdLi8hkk78I5vTs6cCHkdvcpNojk5J23njIh4c/edit?usp=sharing',
 
   USOPEN_RESULTS_URL: '',
+  USOPEN_RESULTS_2026_URL: 'https://drive.google.com/file/d/1crI9mt89GhvnKhBf0DC4z31-2LybIdhU/view?usp=sharing',
+  USOPEN_RESULTS_2025_URL: 'https://drive.google.com/file/d/1HXG2LdJbNdp9SpP17-TlqkIdRCGfIrMl/view?usp=sharing',
 
   USOPEN_DOC_1_LABEL: 'Code of Conduct',             USOPEN_DOC_1_TYPE: 'PDF',  USOPEN_DOC_1_URL: '',
   USOPEN_DOC_2_LABEL: 'Qualifying Criteria',          USOPEN_DOC_2_TYPE: 'PDF',  USOPEN_DOC_2_URL: '',
@@ -539,17 +545,29 @@ function isRealDocUrl(url) {
   if (/REPLACE_WITH_YOUR_FILE_ID/i.test(url)) return false;
   return true;
 }
-function renderEventDocLinks(cfg) {
+function isQualifyingDocLabel(label) {
+  return /\bqualif(?:ying|ication)\b/i.test(label || '');
+}
+function docLink(label, url) {
+  return `<a class="div-sched-btn" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escText(label)} →</a>`;
+}
+// Shared USOPEN_DOC_* items render on every card. A qualifying-criteria
+// label uses that division's USOPEN_<DIV>_QUAL_URL (config, else DEFAULTS)
+// instead of the shared USOPEN_DOC_*_URL, and only once per card.
+function renderEventDocLinks(cfg, pfx) {
   const links = [];
+  const qualUrl = cfg[`USOPEN_${String(pfx || '').toUpperCase()}_QUAL_URL`] || '';
   let d = 1;
+  let qualSeen = false;
   while (cfg[`USOPEN_DOC_${d}_LABEL`]) {
     const label = cfg[`USOPEN_DOC_${d}_LABEL`];
-    const url = cfg[`USOPEN_DOC_${d}_URL`] || '';
-    if (!isScheduleDocLabel(label) && isRealDocUrl(url)) {
-      links.push(
-        `<a class="div-sched-btn" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escText(label)} →</a>`
-      );
+    let url = cfg[`USOPEN_DOC_${d}_URL`] || '';
+    if (isQualifyingDocLabel(label)) {
+      if (qualSeen) { d++; continue; }
+      qualSeen = true;
+      url = qualUrl;
     }
+    if (!isScheduleDocLabel(label) && isRealDocUrl(url)) links.push(docLink(label, url));
     d++;
   }
   return links.join('');
@@ -616,10 +634,10 @@ function applyConfig(cfg) {
   // Schedule-named USOPEN_DOC entries are skipped (View Schedule already covers them)
   // and are not rendered as a separate section. Empty and placeholder URLs are skipped.
   // A new non-schedule USOPEN_DOC_* from the config doc shows up here automatically.
-  const eventDocsHtml = renderEventDocLinks(cfg);
+  // Qualifying Criteria is the exception: each division uses USOPEN_<DIV>_QUAL_URL.
   ['ms', 'hs', 'iqms', 'iqel'].forEach(pfx => {
     const el = document.getElementById(`${pfx}-docs`);
-    if (el) el.innerHTML = eventDocsHtml;
+    if (el) el.innerHTML = renderEventDocLinks(cfg, pfx);
   });
 
   // Venue
@@ -709,23 +727,30 @@ async function fetchConfig(exportUrl) {
   } catch(e) {
     console.warn('config load failed, using defaults', e);
   }
-  buildHistory(activeCfg.USOPEN_RESULTS_URL || '');
+  buildHistory(activeCfg);
 })();
 
-function buildHistory(resultsUrl) {
+// Years come only from USOPEN_RESULTS_YYYY_URL (config overlay, else DEFAULTS).
+// A legacy USOPEN_RESULTS_URL template is ignored so it cannot recreate years
+// that no longer have their own key.
+function buildHistory(cfg) {
   const grid = document.getElementById('history-grid');
   if (!grid) return;
   const years = [];
-  for (let y = 2025; y >= 2009; y--) years.push(y);
-  grid.innerHTML = years.map(y => {
-    const href = resultsUrl ? resultsUrl.replace('{YEAR}', y) : '';
-    const tag = href ? 'a' : 'div';
-    const attrs = href ? `href="${href}" target="_blank"` : '';
-    return `<${tag} class="history-card" ${attrs}>
-      <span class="history-year">${y}</span>
+  Object.keys(cfg || {}).forEach(key => {
+    const m = /^USOPEN_RESULTS_(\d{4})_URL$/.exec(key);
+    if (!m) return;
+    const url = cfg[key] || '';
+    if (!isRealDocUrl(url)) return;
+    years.push({ year: Number(m[1]), url });
+  });
+  years.sort((a, b) => b.year - a.year);
+  grid.innerHTML = years.map(({year, url}) => {
+    return `<a class="history-card" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">
+      <span class="history-year">${year}</span>
       <span class="history-label">U.S. Open</span>
-      <span class="history-coming">${href ? 'View Results →' : 'Coming soon'}</span>
-    </${tag}>`;
+      <span class="history-coming">View Results →</span>
+    </a>`;
   }).join('');
 }
 
