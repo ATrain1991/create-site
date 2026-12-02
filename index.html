@@ -669,6 +669,7 @@ function applyConfig(cfg) {
       continue;
     }
     const placeholder = url && url.includes('REPLACE_WITH');
+    if (placeholder) { r++; continue; } // unfinished Doc placeholder: don't show a dead card to visitors
     rg.innerHTML += `
       <a class="resource-card" href="${placeholder ? '#' : url}" target="${placeholder ? '' : '_blank'}"
          ${placeholder ? 'onclick="return false" style="opacity:.45;cursor:default"' : ''}>

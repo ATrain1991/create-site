@@ -149,7 +149,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
       <textarea placeholder="How can we help?" required></textarea>
     </div>
     <button type="submit" class="btn-submit">Send Message</button>
-    <div id="form-success">✓ Message sent! We'll be in touch shortly.</div>
+    <div id="form-success">✓ Your email app should open with your message ready to send. If it doesn't, email <a href="mailto:Support@Create-Found.org" style="color:inherit;text-decoration:underline;">Support@Create-Found.org</a> or call (402) 614-2210.</div>
   </form>
 </div>
 
@@ -169,7 +169,15 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <script>
 function handleSubmit(e) {
   e.preventDefault();
-  document.getElementById('contact-form').style.display = 'none';
+  // There is no mail backend, so open the visitor's email app with the message
+  // addressed to CREATE support instead of silently discarding it.
+  const f = document.getElementById('contact-form');
+  const ins = f.querySelectorAll('input');
+  const topic = f.querySelector('select').value || 'General Question';
+  const msg = f.querySelector('textarea').value;
+  const name = (ins[0].value + ' ' + ins[1].value).trim();
+  const body = msg + '\n\n— ' + name + ' (' + ins[2].value + ')';
+  window.location.href = 'mailto:Support@Create-Found.org?subject=' + encodeURIComponent('Website contact: ' + topic) + '&body=' + encodeURIComponent(body);
   document.getElementById('form-success').style.display = 'block';
 }
 const ham = document.getElementById('hamburger');
