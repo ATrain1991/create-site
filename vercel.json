@@ -5,10 +5,181 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Index.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/Contact.php",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/contact.php",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/LegalNotice.php",
+      "destination": "/legal",
+      "permanent": true
+    },
+    {
+      "source": "/legalnotice.php",
+      "destination": "/legal",
+      "permanent": true
+    },
+    {
+      "source": "/Legal.php",
+      "destination": "/legal",
+      "permanent": true
+    },
+    {
+      "source": "/Board_of_Directors.php",
+      "destination": "/board",
+      "permanent": true
+    },
+    {
+      "source": "/board_of_directors.php",
+      "destination": "/board",
+      "permanent": true
+    },
+    {
+      "source": "/Board.php",
+      "destination": "/board",
+      "permanent": true
+    },
+    {
+      "source": "/Donate.php",
+      "destination": "/donate",
+      "permanent": true
+    },
+    {
+      "source": "/donate.php",
+      "destination": "/donate",
+      "permanent": true
+    },
+    {
+      "source": "/Mission.php",
+      "destination": "/#mission",
+      "permanent": true
+    },
+    {
+      "source": "/mission.php",
+      "destination": "/#mission",
+      "permanent": true
+    },
+    {
+      "source": "/AboutUs.php",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/aboutus.php",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/Programs.php",
+      "destination": "/#programs",
+      "permanent": true
+    },
+    {
+      "source": "/programs.php",
+      "destination": "/#programs",
+      "permanent": true
+    },
+    {
+      "source": "/Team.php",
+      "destination": "/#programs",
+      "permanent": true
+    },
+    {
+      "source": "/team.php",
+      "destination": "/#programs",
+      "permanent": true
+    },
+    {
+      "source": "/Volunteers.php",
+      "destination": "/#volunteers",
+      "permanent": true
+    },
+    {
+      "source": "/volunteers.php",
+      "destination": "/#volunteers",
+      "permanent": true
+    },
+    {
+      "source": "/Sponsors.php",
+      "destination": "/#sponsors",
+      "permanent": true
+    },
+    {
+      "source": "/sponsors.php",
+      "destination": "/#sponsors",
+      "permanent": true
+    },
+    {
+      "source": "/Links.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/links.php",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/CREATEU.S.Open:year(\\d{4}).php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/CREATEWorldChampionship.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/:year(\\d{4})CREATEWorldChampionship.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/2026.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/PegPerfect.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/:year(\\d{4})-USO-Program.php",
+      "destination": "/usopen-documents#results",
+      "permanent": true
     }
   ]
 }

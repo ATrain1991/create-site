@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>U.S. Open Documents &amp; Results — CREATE Foundation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#e31937;--nav-h:56px;}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+#nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+.nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
+.nav-links{display:flex;gap:4px;list-style:none;}
+.nav-links a{font-size:13px;color:rgba(255,255,255,.85);text-decoration:none;padding:8px 12px;border-radius:6px;transition:background .15s;white-space:nowrap;}
+.nav-links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-cta{background:var(--red)!important;color:#fff!important;border-radius:6px!important;}
+#hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none;}
+#hamburger span{display:block;width:22px;height:1.5px;background:#fff;}
+#mobile-menu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+#mobile-menu.open{display:flex}
+#mobile-menu a{font-size:28px;font-weight:300;color:#fff;text-decoration:none;padding:12px 24px;}
+#mobile-menu .mm-cta{font-size:22px;color:var(--red);font-weight:500;margin-top:20px;}
+#close-menu{position:absolute;top:20px;right:28px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
+
+.page-hero{padding:140px 40px 80px;text-align:center;}
+.section-eyebrow{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:16px;}
+.page-hero h1{font-size:clamp(32px,6vw,60px);font-weight:600;letter-spacing:-1px;line-height:1.05;margin-bottom:16px;}
+.page-hero p{font-size:17px;font-weight:300;color:rgba(255,255,255,.6);max-width:560px;margin:0 auto;line-height:1.65;}
+
+.board-section{max-width:1000px;margin:0 auto;padding:0 40px 120px;}
+.board-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+.board-card{background:#111;border:1px solid #222;border-radius:20px;padding:36px 32px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,background .2s;}
+.board-card:hover{background:#161616;border-color:#363636;}
+.board-role{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--red);}
+.board-name{font-size:20px;font-weight:600;letter-spacing:-0.2px;}
+.board-org{font-size:13px;color:rgba(255,255,255,.45);margin-top:-2px;}
+.board-divider{border:none;border-top:1px solid #1e1e1e;margin:6px 0;}
+.board-bio{font-size:13px;font-weight:300;color:rgba(255,255,255,.52);line-height:1.72;}
+
+footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.footer-logo{font-size:16px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#fff;}
+.copy{font-size:12px;color:rgba(255,255,255,.28);margin-top:6px;display:block;}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;}
+.footer-links a{font-size:13px;color:rgba(255,255,255,.38);text-decoration:none;transition:color .15s;}
+.footer-links a:hover{color:rgba(255,255,255,.8)}
+
+@media(max-width:700px){
+  .board-section{padding:0 24px 80px;}
+  .nav-links{display:none;}
+  #hamburger{display:flex;}
+  footer{padding:32px 24px;flex-direction:column;align-items:flex-start;}
+  .page-hero{padding:120px 24px 60px;}
+}
+
+.doc-section{max-width:1000px;margin:0 auto;padding:0 40px 56px;scroll-margin-top:80px;}
+.doc-section h2{font-size:24px;font-weight:600;letter-spacing:-.3px;margin-bottom:6px;}
+.doc-section .sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:20px;line-height:1.6;}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+.doc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111;border:1px solid #222;border-radius:14px;padding:16px 20px;color:#fff;text-decoration:none;font-size:14px;transition:border-color .2s,background .2s;}
+.doc-link:hover{background:#161616;border-color:#363636;}
+.doc-link small{display:block;font-size:11px;color:rgba(255,255,255,.4);margin-top:3px;letter-spacing:.5px;text-transform:uppercase;}
+.doc-link .arr{color:var(--red);flex:none;}
+.year-block{background:#0d0d0d;border:1px solid #1e1e1e;border-radius:16px;padding:22px 24px;margin-bottom:12px;}
+.year-block h3{font-size:16px;font-weight:600;margin-bottom:12px;}
+.year-links{display:flex;flex-wrap:wrap;gap:8px 18px;}
+.year-links a{font-size:13px;color:rgba(255,255,255,.7);text-decoration:none;border-bottom:1px solid #333;padding-bottom:1px;}
+.year-links a:hover{color:#fff;border-color:var(--red);}
+.notice{max-width:1000px;margin:0 auto 40px;padding:0 40px;font-size:13px;color:rgba(255,255,255,.55);line-height:1.7;}
+.notice a{color:#fff;}
+@media(max-width:700px){.doc-section,.notice{padding-left:24px;padding-right:24px;}}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <a class="nav-logo" href="/">
+    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
+    <span id="nav-logo-text" style="display:none">CREATE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/#announcements">News</a></li>
+    <li><a href="/#programs">Programs</a></li>
+    <li><a href="/#about">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+  </ul>
+  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div id="mobile-menu">
+  <button id="close-menu" aria-label="Close menu">×</button>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/#about" class="mm-link">About</a>
+  <a href="contact.html" class="mm-link">Contact</a>
+  <a href="donate.html" class="mm-cta">Donate →</a>
+</div>
+
+<div class="page-hero">
+  <p class="section-eyebrow">U.S. Open</p>
+  <h1>Event Documents &amp; Results</h1>
+  <p>Code of conduct, policies, award information, nomination forms and past tournament results for the CREATE U.S. Open Robotics Tournament.</p>
+</div>
+
+<p class="notice">Registration, schedules and qualifying criteria for the current tournament are on the <a href="/usopen">U.S. Open page</a>. The forms and policies below are the most recent published versions (2026); updated versions will replace them here. Questions? <a href="mailto:Support@Create-Found.org">Support@Create-Found.org</a> or (402) 614-2210.</p>
+
+<section class="doc-section" id="code-of-conduct">
+  <h2>Code of Conduct &amp; Waiver</h2>
+  <p class="sub">Please read before attending.</p>
+  <div class="doc-grid">
+    <a class="doc-link" href="/documents/TournamentCodeofConduct.pdf" target="_blank" rel="noopener"><span>Tournament Code of Conduct<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USORelease_WaiverForm_001.pdf" target="_blank" rel="noopener"><span>U.S. Open Event Waiver<small>PDF</small></span><span class="arr">↗</span></a>
+  </div>
+</section>
+<section class="doc-section" id="policies">
+  <h2>Site Policies &amp; Guidelines</h2>
+  <p class="sub">Tournament site policies for teams, coaches and spectators.</p>
+  <div class="doc-grid">
+    <a class="doc-link" href="/documents/USOPoliciesandGuidelines.pdf" target="_blank" rel="noopener"><span>Site Tournament Policies and Guidelines<small>PDF</small></span><span class="arr">↗</span></a>
+  </div>
+</section>
+<section class="doc-section" id="awards">
+  <h2>Awards Information</h2>
+  <p class="sub">Award descriptions by division.</p>
+  <div class="doc-grid">
+    <a class="doc-link" href="/documents/USOAwards-VRCHighSchool.pdf" target="_blank" rel="noopener"><span>VRC/V5 High School<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOAwards-VRCMiddleSchool.pdf" target="_blank" rel="noopener"><span>VRC/V5 Middle School<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOAwards-VEXIQ-MiddleSchool.pdf" target="_blank" rel="noopener"><span>VEX IQ Middle School<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOAwards-VEXIQ-Elementary.pdf" target="_blank" rel="noopener"><span>VEX IQ Elementary School<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOAwards-OpenProgram.pdf" target="_blank" rel="noopener"><span>CREATE Open Program<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOAwards-CREATEJr_.pdf" target="_blank" rel="noopener"><span>CREATE Jr.<small>PDF</small></span><span class="arr">↗</span></a>
+  </div>
+</section>
+<section class="doc-section" id="nominations">
+  <h2>Mentor / Teacher Nomination</h2>
+  <p class="sub">Nominate an outstanding mentor or teacher of the year.</p>
+  <div class="doc-grid">
+    <a class="doc-link" href="/documents/USOTeacheroftheYear-NominationForm-2.pdf" target="_blank" rel="noopener"><span>Teacher of the Year Nomination Form<small>PDF</small></span><span class="arr">↗</span></a>
+    <a class="doc-link" href="/documents/USOMentoroftheYear-NominationForm-3.pdf" target="_blank" rel="noopener"><span>Mentor of the Year Nomination Form<small>PDF</small></span><span class="arr">↗</span></a>
+  </div>
+</section>
+<section class="doc-section" id="results">
+  <h2>Past Results &amp; Schedules</h2>
+  <p class="sub">Archive of tournament results and event schedules.</p>
+  <div class="year-block"><h3>2026</h3><div class="year-links"><a href="/documents/2026TournamentResults.pdf" target="_blank" rel="noopener">Results</a><a href="/documents/12026USOHS-VRCScheduleofEvents_002.pdf" target="_blank" rel="noopener">VRC High School schedule</a><a href="/documents/22026USOMS-VRCScheduleofEvents_002.pdf" target="_blank" rel="noopener">VRC Middle School schedule</a><a href="/documents/42026VEXIQMiddleSchool-USOSchedule_001.pdf" target="_blank" rel="noopener">VEX IQ Middle School schedule</a><a href="/documents/52026VEXIQElementarySchool-USOSchedule_002.pdf" target="_blank" rel="noopener">VEX IQ Elementary schedule</a><a href="/documents/32026CREATEJunior-USOSchedule_002.pdf" target="_blank" rel="noopener">CREATE Jr. schedule</a><a href="/documents/32026USOOpenProgramScheduleofEvents_002.pdf" target="_blank" rel="noopener">CREATE Open schedule</a></div></div>
+  <div class="year-block"><h3>2025</h3><div class="year-links"><a href="/documents/2025TournamentResults-2.pdf" target="_blank" rel="noopener">Results</a><a href="/documents/2025USOAwards-VRCHighSchool.pdf" target="_blank" rel="noopener">VRC High School awards</a><a href="/documents/2025USOAwards-VRCMiddleSchool.pdf" target="_blank" rel="noopener">VRC Middle School awards</a><a href="/documents/2025USOAwards-VEXIQ-MiddleSchool.pdf" target="_blank" rel="noopener">VEX IQ Middle School awards</a><a href="/documents/2025USOAwards-VEXIQ-Elementary.pdf" target="_blank" rel="noopener">VEX IQ Elementary awards</a><a href="/documents/2025USOHS-VRCScheduleofEvents_001.pdf" target="_blank" rel="noopener">VRC High School schedule</a><a href="/documents/2025USOMS-VRCScheduleofEvents_001.pdf" target="_blank" rel="noopener">VRC Middle School schedule</a><a href="/documents/2025VEXIQ-USOSchedule_001.pdf" target="_blank" rel="noopener">VEX IQ schedule</a></div></div>
+  <div class="year-block"><h3>2019</h3><div class="year-links"><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-CREATEJr.Tournament.pdf" target="_blank" rel="noopener">CREATE Jr.</a><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQElementarySchoolTournament.pdf" target="_blank" rel="noopener">VEX IQ Elementary</a><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQMiddleSchoolTournament.pdf" target="_blank" rel="noopener">VEX IQ Middle School</a><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCMiddleSchoolTournament.pdf" target="_blank" rel="noopener">VRC Middle School</a><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCHighSchoolTournament.pdf" target="_blank" rel="noopener">VRC High School</a><a href="/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-OpenProgramTournament.pdf" target="_blank" rel="noopener">Open Program</a></div></div>
+  <div class="year-block"><h3>2018</h3><div class="year-links"><a href="/documents/U.S.OpenRoboticsChampionshipAwardRecipients2018.pdf" target="_blank" rel="noopener">Results</a></div></div>
+  <div class="year-block"><h3>2017</h3><div class="year-links"><a href="/documents/2017U.S.OpenRoboticsChampionshipAwardRecipients.pdf" target="_blank" rel="noopener">Results</a></div></div>
+  <div class="year-block"><h3>2016</h3><div class="year-links"><a href="/documents/2016U.S.OpenAwardRecipients.pdf" target="_blank" rel="noopener">Results</a></div></div>
+  <div class="year-block"><h3>2015</h3><div class="year-links"><a href="/documents/2015CREATEU.S.OpenRoboticsChampionship.pdf" target="_blank" rel="noopener">Results</a></div></div>
+  <div class="year-block"><h3>2014</h3><div class="year-links"><a href="/documents/USOAwards.pdf" target="_blank" rel="noopener">Results</a></div></div>
+  <div class="year-block"><h3>2010 &amp; 2009</h3><div class="year-links"><a href="/documents/2010CoAResults.pdf" target="_blank" rel="noopener">2010 Results</a><a href="/documents/CoAAwardsReceipients-Elevation.pdf" target="_blank" rel="noopener">2009 Results</a></div></div>
+</section>
+
+<footer>
+  <div>
+    <span class="footer-logo">CREATE</span>
+    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="contact.html">Contact</a>
+    <a href="legal.html">Legal</a>
+    <a href="donate.html">Donate</a>
+  </div>
+</footer>
+
+<script>
+const ham = document.getElementById('hamburger');
+const mm  = document.getElementById('mobile-menu');
+const cls = document.getElementById('close-menu');
+const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
+ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
+cls.addEventListener('click', closeMM);
+mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
+</script>
+</body>
+</html>

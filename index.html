@@ -554,6 +554,34 @@ function attachProgramResource(label, url, targets) {
   return attached;
 }
 
+// Map legacy create-found.org (old PHP site) URLs to their new equivalents so
+// stale values in the Google Doc keep working.
+function mapLegacyUrl(url, label) {
+  const m = /^https?:\/\/(?:www\.)?create-found\.org(\/[^?#]*)?([?#].*)?$/i.exec(String(url || '').trim());
+  if (!m) return url;
+  const raw = m[1] || '/';
+  const path = raw.toLowerCase();
+  const lbl = String(label || '').toLowerCase();
+  const table = {
+    '/': '/', '/index.php': '/', '/contact.php': '/contact', '/legalnotice.php': '/legal',
+    '/board_of_directors.php': '/board', '/donate.php': '/donate', '/mission.php': '/#mission',
+    '/aboutus.php': '/#about', '/programs.php': '/#programs', '/volunteers.php': '/#volunteers',
+    '/sponsors.php': '/#sponsors', '/team.php': '/#programs', '/links.php': '/'
+  };
+  if (table[path]) return table[path];
+  if (/^\/(documents|images)\//.test(path)) return raw + (m[2] || '');
+  if (path.endsWith('.php')) {
+    if (/award/.test(lbl)) return '/usopen-documents#awards';
+    if (/nominat/.test(lbl)) return '/usopen-documents#nominations';
+    if (/polic|guideline/.test(lbl)) return '/usopen-documents#policies';
+    if (/conduct|waiver/.test(lbl)) return '/usopen-documents#code-of-conduct';
+    if (/result/.test(lbl)) return '/usopen-documents#results';
+    if (/createu\.s\.open|championship|^\/2026\.php|pegperfect|uso-program/.test(path)) return '/usopen';
+    return '/';
+  }
+  return url;
+}
+
 function parseConfig(text) {
   const cfg = {...DEFAULTS};
   // Strip UTF-8 BOM Google sometimes prefixes
@@ -566,6 +594,12 @@ function parseConfig(text) {
     const key = line.slice(0, i).trim().toUpperCase();
     const val = line.slice(i + 1).trim();
     if (key && val) cfg[key] = val;
+  });
+  // Rewrite legacy create-found.org/*.php URLs (label-aware for shared doc links)
+  Object.keys(cfg).forEach(k => {
+    if (typeof cfg[k] !== 'string' || !/^https?:\/\/(?:www\.)?create-found\.org/i.test(cfg[k])) return;
+    const dm = /^(USOPEN_DOC_\d+|RESOURCE_\d+)_URL$/.exec(k);
+    cfg[k] = mapLegacyUrl(cfg[k], dm ? cfg[dm[1] + '_LABEL'] : '');
   });
   return cfg;
 }
