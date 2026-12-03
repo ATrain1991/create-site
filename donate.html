@@ -3,13 +3,31 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Donate — CREATE Foundation</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<title>Ways to Give | CREATE Foundation</title>
+<meta name="description" content="Support the CREATE Foundation, a 501(c)(3) public charity in Omaha, by phone or by mail. Contributions are tax-deductible as permitted by IRS regulations."/>
+<link rel="canonical" href="https://create-found.org/donate"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CREATE Foundation"/>
+<meta property="og:title" content="Ways to Give | CREATE Foundation"/>
+<meta property="og:description" content="Support the CREATE Foundation, a 501(c)(3) public charity in Omaha, by phone or by mail. Contributions are tax-deductible as permitted by IRS regulations."/>
+<meta property="og:url" content="https://create-found.org/donate"/>
+<meta property="og:image" content="https://create-found.org/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="VEX robots carrying tennis balls on the field during a CREATE robotics match"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
+<meta name="theme-color" content="#000000"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#e31937;--nav-h:56px;}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 #nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
 .nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
 .nav-links{display:flex;gap:4px;list-style:none;}
@@ -32,15 +50,11 @@ body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflo
 .page-hero h1{font-size:clamp(32px,6vw,64px);font-weight:600;letter-spacing:-1px;line-height:1.05;margin-bottom:16px;}
 .page-hero p{font-size:17px;font-weight:300;color:rgba(255,255,255,.6);max-width:520px;margin:0 auto;line-height:1.65;}
 
-.stats-row{display:flex;gap:48px;justify-content:center;flex-wrap:wrap;margin:48px auto 0;position:relative;z-index:2;}
-.stat .num{font-size:36px;font-weight:600;letter-spacing:-1px;}
-.stat .lbl{font-size:11px;color:rgba(255,255,255,.38);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
 
 .ways-section{max-width:860px;margin:80px auto 0;padding:0 40px;}
 .ways-section h2{font-size:26px;font-weight:600;margin-bottom:32px;text-align:center;}
 .ways-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:80px;}
 .way-card{background:#111;border:1px solid #222;border-radius:20px;padding:36px 32px;display:flex;flex-direction:column;gap:14px;}
-.way-icon{font-size:28px;width:56px;height:56px;background:rgba(227,25,55,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;}
 .way-card h3{font-size:19px;font-weight:600;}
 .way-card p{font-size:14px;font-weight:300;color:rgba(255,255,255,.52);line-height:1.7;flex:1;}
 .way-detail{font-size:13px;color:rgba(255,255,255,.35);line-height:1.65;border-top:1px solid #1e1e1e;padding-top:14px;margin-top:4px;}
@@ -65,50 +79,46 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 @media(max-width:700px){
   .ways-section,.tax-box{padding:0 24px;}
   .tax-inner{padding:32px 24px;}
-  .stats-row{gap:28px;}
   .nav-links{display:none;}
   #hamburger{display:flex;}
   footer{padding:32px 24px;flex-direction:column;align-items:flex-start;}
   .page-hero{padding:120px 24px 60px;}
 }
 </style>
+<link rel="stylesheet" href="/assets/site.css"/>
+<script src="/assets/site.js"></script>
 </head>
 <body>
 
 <nav id="nav">
-  <a class="nav-logo" href="index.html">
-    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
-    <span id="nav-logo-text" style="display:none">CREATE</span>
+  <a class="nav-logo" href="/">
+    <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#announcements">News</a></li>
-    <li><a href="index.html#programs">Programs</a></li>
-    <li><a href="index.html#about">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+    <li><a href="/#announcements">News</a></li>
+    <li><a href="/#programs">Programs</a></li>
+    <li><a href="/#about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/donate" class="nav-cta">Donate</a></li>
   </ul>
-  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
-  <a href="index.html" class="mm-link">Home</a>
-  <a href="index.html#programs" class="mm-link">Programs</a>
-  <a href="contact.html" class="mm-link">Contact</a>
-  <a href="donate.html" class="mm-cta">Donate →</a>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/#programs" class="mm-link">Programs</a>
+  <a href="/usopen" class="mm-link">U.S. Open</a>
+  <a href="/contact" class="mm-link">Contact</a>
+  <a href="/donate" class="mm-cta">Donate →</a>
 </div>
 
 <div class="page-hero">
   <div class="hero-bg"></div>
   <div class="hero-content">
     <p class="section-eyebrow">Support CREATE</p>
-    <h1>Fund the Next Generation</h1>
-    <p>Your donation keeps competition costs low, expands access for underserved communities, and powers world-class robotics experiences for students nationwide.</p>
-    <div class="stats-row">
-      <div class="stat"><div class="num">501(c)(3)</div><div class="lbl">Tax-Exempt</div></div>
-      <div class="stat"><div class="num">2008</div><div class="lbl">Founded Omaha</div></div>
-      <div class="stat"><div class="num">100%</div><div class="lbl">Volunteer-Led</div></div>
-    </div>
+    <h1>Keep Robotics Competition Affordable</h1>
+    <p>CREATE Foundation is an Omaha-based 501(c)(3) public charity that has run robotics competitions since 2008. Gifts help keep tournament costs within reach for every team. We currently accept gifts by phone and by mail; online giving is not available yet.</p>
   </div>
 </div>
 
@@ -117,7 +127,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <div class="ways-grid">
 
     <div class="way-card">
-      <div class="way-icon">📞</div>
       <h3>Donate by Phone</h3>
       <p>Call us to make a donation by credit card or to request an invoice. We accept Mastercard, Visa, and American Express.</p>
       <div class="way-detail">
@@ -127,7 +136,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     </div>
 
     <div class="way-card">
-      <div class="way-icon">✉️</div>
       <h3>Donate by Mail</h3>
       <p>Send a check made payable to "CREATE Foundation." You may note the gift's intended purpose on the check or in an enclosed letter.</p>
       <div class="way-detail">
@@ -137,7 +145,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     </div>
 
     <div class="way-card">
-      <div class="way-icon">🎯</div>
       <h3>Annual Fund</h3>
       <p>Unrestricted gifts to the Annual Fund give CREATE the flexibility to direct resources where they're needed most — keeping competition costs accessible for every team.</p>
       <div class="way-detail">
@@ -159,24 +166,17 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <footer>
   <div>
     <span class="footer-logo">CREATE</span>
-    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+    <span class="copy">© 2008–<span class="js-year">2026</span> CREATE Foundation · Omaha, NE</span>
   </div>
   <div class="footer-links">
-    <a href="index.html">Home</a>
-    <a href="contact.html">Contact</a>
-    <a href="legal.html">Legal</a>
-    <a href="board.html">Board of Directors</a>
+    <a href="/">Home</a>
+    <a href="/contact">Contact</a>
+    <a href="/legal">Legal</a>
+    <a href="/board">Board of Directors</a>
   </div>
 </footer>
 
 <script>
-const ham = document.getElementById('hamburger');
-const mm  = document.getElementById('mobile-menu');
-const cls = document.getElementById('close-menu');
-const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
-ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
-cls.addEventListener('click', closeMM);
-mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
 </script>
 </body>
 </html>

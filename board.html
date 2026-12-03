@@ -3,13 +3,31 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Board of Directors — CREATE Foundation</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<title>Board of Directors | CREATE Foundation</title>
+<meta name="description" content="Meet the all-volunteer Board of Directors that governs the CREATE Foundation, an Omaha-based robotics nonprofit."/>
+<link rel="canonical" href="https://create-found.org/board"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CREATE Foundation"/>
+<meta property="og:title" content="Board of Directors | CREATE Foundation"/>
+<meta property="og:description" content="Meet the all-volunteer Board of Directors that governs the CREATE Foundation, an Omaha-based robotics nonprofit."/>
+<meta property="og:url" content="https://create-found.org/board"/>
+<meta property="og:image" content="https://create-found.org/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="VEX robots carrying tennis balls on the field during a CREATE robotics match"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
+<meta name="theme-color" content="#000000"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#e31937;--nav-h:56px;}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 #nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
 .nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
 .nav-links{display:flex;gap:4px;list-style:none;}
@@ -54,30 +72,31 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   .page-hero{padding:120px 24px 60px;}
 }
 </style>
+<link rel="stylesheet" href="/assets/site.css"/>
+<script src="/assets/site.js"></script>
 </head>
 <body>
 
 <nav id="nav">
-  <a class="nav-logo" href="index.html">
-    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
-    <span id="nav-logo-text" style="display:none">CREATE</span>
+  <a class="nav-logo" href="/">
+    <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#announcements">News</a></li>
-    <li><a href="index.html#programs">Programs</a></li>
-    <li><a href="index.html#about">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+    <li><a href="/#announcements">News</a></li>
+    <li><a href="/#programs">Programs</a></li>
+    <li><a href="/#about">About</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/donate" class="nav-cta">Donate</a></li>
   </ul>
-  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
-  <a href="index.html" class="mm-link">Home</a>
-  <a href="index.html#about" class="mm-link">About</a>
-  <a href="contact.html" class="mm-link">Contact</a>
-  <a href="donate.html" class="mm-cta">Donate →</a>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/#about" class="mm-link">About</a>
+  <a href="/contact" class="mm-link">Contact</a>
+  <a href="/donate" class="mm-cta">Donate →</a>
 </div>
 
 <div class="page-hero">
@@ -143,24 +162,17 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <footer>
   <div>
     <span class="footer-logo">CREATE</span>
-    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+    <span class="copy">© 2008–<span class="js-year">2026</span> CREATE Foundation · Omaha, NE</span>
   </div>
   <div class="footer-links">
-    <a href="index.html">Home</a>
-    <a href="contact.html">Contact</a>
-    <a href="legal.html">Legal</a>
-    <a href="donate.html">Donate</a>
+    <a href="/">Home</a>
+    <a href="/contact">Contact</a>
+    <a href="/legal">Legal</a>
+    <a href="/donate">Donate</a>
   </div>
 </footer>
 
 <script>
-const ham = document.getElementById('hamburger');
-const mm  = document.getElementById('mobile-menu');
-const cls = document.getElementById('close-menu');
-const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
-ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
-cls.addEventListener('click', closeMM);
-mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
 </script>
 </body>
 </html>

@@ -1,0 +1,58 @@
+/* Shared design layer (design review round 2). Loaded after each page's own <style>.
+   Display face: Barlow Condensed (headlines, section titles, numbers).
+   UI/body face: Barlow (a plain grotesque for nav, body copy, buttons, forms). */
+:root{--display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--ui:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;--red:#e31937;}
+body{font-family:var(--ui);font-size:16px;}
+h1,h2,.section-title,.split-body h2,.img-banner-text h2,.donate-inner h2,.page-hero h1,.hero-content h1{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.2px;line-height:.98;}
+h3,h4,.board-name,.div-fee,.history-year,.stat .num,.meta-value,.footer-logo,.nav-logo{font-family:var(--display);}
+h3{font-weight:600;letter-spacing:.3px;}
+.section-eyebrow,.v-label,.prog-level,.div-level,.board-role,.meta-label,.tier-label{font-family:var(--ui);font-weight:600;}
+p,li,label,input,select,textarea,button{font-family:var(--ui);}
+
+/* Nav: solid, no glass blur. Logo is the trimmed create-logo.png. */
+#nav,#nav.solid{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+#nav.solid{background:#000;border-bottom:1px solid #1c1c1c;}
+#nav{top:0!important;}
+.nav-logo{display:flex;align-items:center;}
+.nav-logo img.logo-img{height:26px;width:auto;display:block;}
+.nav-links a{font-size:14px;font-weight:500;border-radius:0;letter-spacing:.2px;}
+.nav-cta{border-radius:2px!important;}
+#hamburger{position:relative;z-index:2;}
+/* Mobile menu sits above the nav and fully covers the page beneath it. */
+#mobile-menu{z-index:1100!important;background:#000!important;height:100vh;height:100dvh;overflow-y:auto;}
+#mobile-menu a{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+#close-menu{z-index:2;}
+@media(max-width:900px){#nav{padding:0 16px!important;}}
+
+/* Buttons: squared, no pills. */
+.btn,.btn-sm,.div-reg-btn,.div-sched-btn,.prog-doc-link,.btn-submit,.btn-setup{border-radius:2px!important;}
+.btn{font-weight:600;letter-spacing:.6px;text-transform:uppercase;font-size:14px;}
+.btn:hover{transform:none!important;}
+
+/* Break the identical rounded-card system: different treatments per component. */
+.ann-card{border-radius:0!important;background:transparent!important;border:none!important;border-top:3px solid var(--red)!important;padding:22px 0 0!important;}
+.ann-card:hover h3{text-decoration:underline;}
+.ann-card h3{font-size:22px;font-weight:600;line-height:1.2;}
+.ann-badge{border-radius:2px!important;}
+.values-grid{border-radius:0!important;}
+.sponsor-card{border-radius:4px!important;}
+.sponsor-cta-box{border-radius:0!important;background:transparent!important;border:none!important;border-top:1px solid #2a2a2a!important;}
+.resource-card{border-radius:0!important;background:transparent!important;border:none!important;border-bottom:1px solid #262626!important;}
+.way-card{border-radius:0!important;background:transparent!important;border:none!important;border-left:3px solid var(--red)!important;padding:4px 0 4px 24px!important;}
+.board-card{border-radius:0!important;background:transparent!important;border:none!important;border-top:1px solid #2c2c2c!important;padding:28px 0!important;}
+.contact-card{border-radius:0!important;background:transparent!important;border:none!important;border-top:3px solid var(--red)!important;padding:24px 0!important;}
+.division-card{border-radius:3px!important;}
+.doc-link{border-radius:0!important;background:transparent!important;border:none!important;border-bottom:1px solid #262626!important;padding:14px 2px!important;}
+.year-block{border-radius:0!important;background:transparent!important;border:none!important;border-top:1px solid #262626!important;padding:18px 0!important;}
+.info-box,.tax-inner,.venue-split{border-radius:0!important;}
+.history-card{border-radius:2px!important;}
+input,select,textarea{border-radius:2px!important;}
+
+/* Footer */
+.footer-logo{font-size:20px;letter-spacing:3px;}
+
+/* 404 / admin helpers */
+.plain-list{list-style:none;max-width:900px;margin:0 auto;}
+.plain-list li{border-top:1px solid #262626;padding:18px 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline;}
+[hidden]{display:none!important;}
+h1,h2,h3{text-wrap:balance;}

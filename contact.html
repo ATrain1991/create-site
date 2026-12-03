@@ -3,13 +3,31 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Contact — CREATE Foundation</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<title>Contact | CREATE Foundation</title>
+<meta name="description" content="Contact the CREATE Foundation at Support@Create-Found.org or (402) 614-2210 about tournaments, volunteering, sponsorship or donations."/>
+<link rel="canonical" href="https://create-found.org/contact"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CREATE Foundation"/>
+<meta property="og:title" content="Contact | CREATE Foundation"/>
+<meta property="og:description" content="Contact the CREATE Foundation at Support@Create-Found.org or (402) 614-2210 about tournaments, volunteering, sponsorship or donations."/>
+<meta property="og:url" content="https://create-found.org/contact"/>
+<meta property="og:image" content="https://create-found.org/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="VEX robots carrying tennis balls on the field during a CREATE robotics match"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
+<meta name="theme-color" content="#000000"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#e31937;--nav-h:56px;}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 #nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
 .nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
 .nav-links{display:flex;gap:4px;list-style:none;}
@@ -31,7 +49,6 @@ body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflo
 
 .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px;margin:0 auto 80px;padding:0 40px;}
 .contact-card{background:#111;border:1px solid #222;border-radius:20px;padding:40px 36px;display:flex;flex-direction:column;gap:14px;}
-.contact-card .icon{font-size:28px;width:56px;height:56px;background:rgba(227,25,55,.1);border-radius:14px;display:flex;align-items:center;justify-content:center;}
 .contact-card h3{font-size:19px;font-weight:600;}
 .contact-card p{font-size:14px;font-weight:300;color:rgba(255,255,255,.5);line-height:1.65;}
 .contact-card a{color:#fff;text-decoration:none;font-size:15px;font-weight:500;margin-top:4px;}
@@ -48,7 +65,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflo
 .form-group select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='rgba(255,255,255,.3)' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;cursor:pointer;}
 .form-group select option{background:#111;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.btn-submit{width:100%;background:var(--red);color:#fff;border:none;border-radius:30px;padding:14px;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;margin-top:8px;transition:opacity .15s;}
+.btn-submit{width:100%;background:var(--red);color:#fff;border:none;padding:14px;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;margin-top:8px;transition:opacity .15s;}
 .btn-submit:hover{opacity:.88;}
 #form-success{display:none;background:rgba(52,168,83,.1);border:1px solid rgba(52,168,83,.3);border-radius:12px;padding:20px;text-align:center;color:rgba(255,255,255,.8);font-size:14px;margin-top:16px;}
 
@@ -68,30 +85,34 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   footer{padding:32px 24px;flex-direction:column;align-items:flex-start;}
 }
 </style>
+<link rel="stylesheet" href="/assets/site.css"/>
+<script src="/assets/site.js"></script>
 </head>
 <body>
 
 <nav id="nav">
-  <a class="nav-logo" href="index.html">
-    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
-    <span id="nav-logo-text" style="display:none">CREATE</span>
+  <a class="nav-logo" href="/">
+    <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#announcements">News</a></li>
-    <li><a href="index.html#programs">Programs</a></li>
-    <li><a href="index.html#volunteers">Volunteer</a></li>
-    <li><a href="index.html#sponsors">Sponsors</a></li>
-    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+    <li><a href="/#announcements">News</a></li>
+    <li><a href="/#programs">Programs</a></li>
+    <li><a href="/#volunteers">Volunteer</a></li>
+    <li><a href="/#sponsors">Sponsors</a></li>
+    <li><a href="/usopen">U.S. Open</a></li>
+    <li><a href="/donate" class="nav-cta">Donate</a></li>
   </ul>
-  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
-  <a href="index.html" class="mm-link">Home</a>
-  <a href="index.html#programs" class="mm-link">Programs</a>
-  <a href="index.html#volunteers" class="mm-link">Volunteer</a>
-  <a href="donate.html" class="mm-cta">Donate →</a>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/#programs" class="mm-link">Programs</a>
+  <a href="/#volunteers" class="mm-link">Volunteer</a>
+  <a href="/usopen" class="mm-link">U.S. Open</a>
+  <a href="/usopen-documents" class="mm-link">Documents</a>
+  <a href="/donate" class="mm-cta">Donate →</a>
 </div>
 
 <div class="page-hero">
@@ -102,13 +123,11 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 
 <div class="contact-grid">
   <div class="contact-card">
-    <div class="icon">📞</div>
     <h3>Phone</h3>
     <p>Call us to make a donation by card, request an invoice, or ask about events.</p>
     <a href="tel:+14026142210">(402) 614-2210</a>
   </div>
   <div class="contact-card">
-    <div class="icon">✉️</div>
     <h3>Email</h3>
     <p>Send us a message and we'll get back to you as soon as possible.</p>
     <a href="mailto:Support@Create-Found.org">Support@Create-Found.org</a>
@@ -120,21 +139,21 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <form id="contact-form" onsubmit="handleSubmit(event)">
     <div class="form-row">
       <div class="form-group">
-        <label>First Name</label>
-        <input type="text" placeholder="Jane" required/>
+        <label for="cf-first">First Name</label>
+        <input id="cf-first" name="first_name" type="text" autocomplete="given-name" placeholder="Jane" required/>
       </div>
       <div class="form-group">
-        <label>Last Name</label>
-        <input type="text" placeholder="Smith" required/>
+        <label for="cf-last">Last Name</label>
+        <input id="cf-last" name="last_name" type="text" autocomplete="family-name" placeholder="Smith" required/>
       </div>
     </div>
     <div class="form-group">
-      <label>Email</label>
-      <input type="email" placeholder="jane@example.com" required/>
+      <label for="cf-email">Email</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" placeholder="jane@example.com" required/>
     </div>
     <div class="form-group">
-      <label>Topic</label>
-      <select>
+      <label for="cf-topic">Topic</label>
+      <select id="cf-topic" name="topic">
         <option value="">Select a topic…</option>
         <option>Tournament Registration</option>
         <option>Volunteering</option>
@@ -145,24 +164,24 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
       </select>
     </div>
     <div class="form-group">
-      <label>Message</label>
-      <textarea placeholder="How can we help?" required></textarea>
+      <label for="cf-message">Message</label>
+      <textarea id="cf-message" name="message" placeholder="How can we help?" required></textarea>
     </div>
     <button type="submit" class="btn-submit">Send Message</button>
-    <div id="form-success">✓ Your email app should open with your message ready to send. If it doesn't, email <a href="mailto:Support@Create-Found.org" style="color:inherit;text-decoration:underline;">Support@Create-Found.org</a> or call (402) 614-2210.</div>
+    <div id="form-success" role="status">Your email app should open with your message ready to send. If it doesn't, email <a href="mailto:Support@Create-Found.org" style="color:inherit;text-decoration:underline;">Support@Create-Found.org</a> or call (402) 614-2210.</div>
   </form>
 </div>
 
 <footer>
   <div>
     <span class="footer-logo">CREATE</span>
-    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+    <span class="copy">© 2008–<span class="js-year">2026</span> CREATE Foundation · Omaha, NE</span>
   </div>
   <div class="footer-links">
-    <a href="index.html">Home</a>
-    <a href="legal.html">Legal</a>
-    <a href="board.html">Board of Directors</a>
-    <a href="donate.html">Donate</a>
+    <a href="/">Home</a>
+    <a href="/legal">Legal</a>
+    <a href="/board">Board of Directors</a>
+    <a href="/donate">Donate</a>
   </div>
 </footer>
 
@@ -180,13 +199,6 @@ function handleSubmit(e) {
   window.location.href = 'mailto:Support@Create-Found.org?subject=' + encodeURIComponent('Website contact: ' + topic) + '&body=' + encodeURIComponent(body);
   document.getElementById('form-success').style.display = 'block';
 }
-const ham = document.getElementById('hamburger');
-const mm  = document.getElementById('mobile-menu');
-const cls = document.getElementById('close-menu');
-const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
-ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
-cls.addEventListener('click', closeMM);
-mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
 </script>
 </body>
 </html>

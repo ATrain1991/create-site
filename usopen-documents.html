@@ -3,13 +3,31 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>U.S. Open Documents &amp; Results — CREATE Foundation</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<title>U.S. Open Documents and Past Results | CREATE Foundation</title>
+<meta name="description" content="Code of conduct, event waiver, site policies, award information, nomination forms and past results for the CREATE U.S. Open Robotics Tournament."/>
+<link rel="canonical" href="https://create-found.org/usopen-documents"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CREATE Foundation"/>
+<meta property="og:title" content="U.S. Open Documents and Past Results | CREATE Foundation"/>
+<meta property="og:description" content="Code of conduct, event waiver, site policies, award information, nomination forms and past results for the CREATE U.S. Open Robotics Tournament."/>
+<meta property="og:url" content="https://create-found.org/usopen-documents"/>
+<meta property="og:image" content="https://create-found.org/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="VEX robots carrying tennis balls on the field during a CREATE robotics match"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png"/>
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"/>
+<meta name="theme-color" content="#000000"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#e31937;--nav-h:56px;}
 html{scroll-behavior:smooth}
-body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 #nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
 .nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
 .nav-links{display:flex;gap:4px;list-style:none;}
@@ -71,29 +89,32 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 .notice a{color:#fff;}
 @media(max-width:700px){.doc-section,.notice{padding-left:24px;padding-right:24px;}}
 </style>
+<link rel="stylesheet" href="/assets/site.css"/>
+<script src="/assets/site.js"></script>
 </head>
 <body>
 <nav id="nav">
   <a class="nav-logo" href="/">
-    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
-    <span id="nav-logo-text" style="display:none">CREATE</span>
+    <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
   </a>
   <ul class="nav-links">
     <li><a href="/#announcements">News</a></li>
     <li><a href="/#programs">Programs</a></li>
     <li><a href="/#about">About</a></li>
-    <li><a href="contact.html">Contact</a></li>
-    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+    <li><a href="/usopen">U.S. Open</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/donate" class="nav-cta">Donate</a></li>
   </ul>
-  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
 
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
   <a href="/" class="mm-link">Home</a>
+  <a href="/usopen" class="mm-link">U.S. Open</a>
   <a href="/#about" class="mm-link">About</a>
-  <a href="contact.html" class="mm-link">Contact</a>
-  <a href="donate.html" class="mm-cta">Donate →</a>
+  <a href="/contact" class="mm-link">Contact</a>
+  <a href="/donate" class="mm-cta">Donate →</a>
 </div>
 
 <div class="page-hero">
@@ -102,8 +123,13 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <p>Code of conduct, policies, award information, nomination forms and past tournament results for the CREATE U.S. Open Robotics Tournament.</p>
 </div>
 
-<p class="notice">Registration, schedules and qualifying criteria for the current tournament are on the <a href="/usopen">U.S. Open page</a>. The forms and policies below are the most recent published versions (2026); updated versions will replace them here. Questions? <a href="mailto:Support@Create-Found.org">Support@Create-Found.org</a> or (402) 614-2210.</p>
+<p class="notice">Registration, schedules and qualifying criteria for the current tournament are on the <a href="/usopen">U.S. Open page</a>. The forms and policies below are the versions used for the 2026 U.S. Open; 2027 versions will replace them here when they are published. Questions? <a href="mailto:Support@Create-Found.org">Support@Create-Found.org</a> or (402) 614-2210.</p>
 
+<section class="doc-section" id="current" hidden>
+  <h2>2027 Schedules &amp; Qualifying Criteria</h2>
+  <p class="sub">Current-season documents, kept up to date by the tournament staff.</p>
+  <div class="doc-grid" id="current-docs"></div>
+</section>
 <section class="doc-section" id="code-of-conduct">
   <h2>Code of Conduct &amp; Waiver</h2>
   <p class="sub">Please read before attending.</p>
@@ -156,24 +182,52 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <footer>
   <div>
     <span class="footer-logo">CREATE</span>
-    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+    <span class="copy">© 2008–<span class="js-year">2026</span> CREATE Foundation · Omaha, NE</span>
   </div>
   <div class="footer-links">
     <a href="/">Home</a>
-    <a href="contact.html">Contact</a>
-    <a href="legal.html">Legal</a>
-    <a href="donate.html">Donate</a>
+    <a href="/contact">Contact</a>
+    <a href="/legal">Legal</a>
+    <a href="/donate">Donate</a>
   </div>
 </footer>
 
 <script>
-const ham = document.getElementById('hamburger');
-const mm  = document.getElementById('mobile-menu');
-const cls = document.getElementById('close-menu');
-const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
-ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
-cls.addEventListener('click', closeMM);
-mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
+// Current-season schedules and qualifying criteria come from the same config Doc
+// as the U.S. Open page, so this list never drifts from it.
+(async function () {
+  const rows = [
+    ['USOPEN_HS_SCHEDULE_URL', 'RECF Achieve High School schedule'],
+    ['USOPEN_MS_SCHEDULE_URL', 'RECF Achieve Middle School schedule'],
+    ['USOPEN_IQMS_SCHEDULE_URL', 'RECF Engage schedule (Middle School & Elementary)'],
+    ['USOPEN_HS_QUAL_URL', 'RECF Achieve qualifying criteria'],
+    ['USOPEN_IQMS_QUAL_URL', 'RECF Engage qualifying criteria'],
+  ];
+  try {
+    const res = await fetch('/api/config?t=' + Date.now());
+    if (!res.ok) return;
+    const cfg = {};
+    (await res.text()).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
+      const i = line.indexOf(':'); if (i < 1 || line.trim().startsWith('#')) return;
+      const k = line.slice(0, i).trim().toUpperCase(), v = line.slice(i + 1).trim();
+      if (k && v) cfg[k] = v;
+    });
+    const year = cfg.SEASON_YEAR || '';
+    const seen = new Set();
+    const esc = v => String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    const html = rows.map(([key, label]) => {
+      const url = cfg[key];
+      if (!CREATE.isHttpUrl(url) || seen.has(url)) return '';
+      seen.add(url);
+      return `<a class="doc-link" href="${esc(CREATE.viewUrl(url))}" target="_blank" rel="noopener noreferrer"><span>${esc((year ? year + ' ' : '') + label)}<small>Google Doc</small></span><span class="arr">↗</span></a>`;
+    }).join('');
+    if (html) {
+      document.getElementById('current-docs').innerHTML = html;
+      document.querySelector('#current h2').textContent = (year ? year + ' ' : '') + 'Schedules & Qualifying Criteria';
+      document.getElementById('current').hidden = false;
+    }
+  } catch (e) { /* the static archive below still works */ }
+})();
 </script>
 </body>
 </html>
