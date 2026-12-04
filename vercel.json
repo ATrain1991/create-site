@@ -56,22 +56,22 @@
     },
     {
       "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQElementarySchoolTournament.pdf",
-      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VEXIQElementarySchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-EngageElementarySchoolTournament.pdf",
       "permanent": true
     },
     {
       "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQMiddleSchoolTournament.pdf",
-      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VEXIQMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-EngageMiddleSchoolTournament.pdf",
       "permanent": true
     },
     {
       "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCHighSchoolTournament.pdf",
-      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VRCHighSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-AchieveHighSchoolTournament.pdf",
       "permanent": true
     },
     {
       "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCMiddleSchoolTournament.pdf",
-      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VRCMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-AchieveMiddleSchoolTournament.pdf",
       "permanent": true
     },
     {
@@ -257,6 +257,146 @@
     {
       "source": "/About_Us.php",
       "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/documents/12026USOHS-VRCScheduleofEvents_002.pdf",
+      "destination": "/documents/12026USOHS-AchieveScheduleofEvents_002.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VEXIQElementarySchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-EngageElementarySchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VEXIQMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-EngageMiddleSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VRCHighSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-AchieveHighSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-VRCMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsEventAwardRecipients-AchieveMiddleSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2024VEXIQ-USOSchedule_000.doc",
+      "destination": "/documents/2024Engage-USOSchedule_000.doc",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOAwards-VEXIQ-Elementary.pdf",
+      "destination": "/documents/2025USOAwards-Engage-Elementary.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOAwards-VEXIQ-MiddleSchool.pdf",
+      "destination": "/documents/2025USOAwards-Engage-MiddleSchool.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOAwards-VRCHighSchool.pdf",
+      "destination": "/documents/2025USOAwards-AchieveHighSchool.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOAwards-VRCMiddleSchool.pdf",
+      "destination": "/documents/2025USOAwards-AchieveMiddleSchool.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOHS-VRCScheduleofEvents_001.pdf",
+      "destination": "/documents/2025USOHS-AchieveScheduleofEvents_001.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025USOMS-VRCScheduleofEvents_001.pdf",
+      "destination": "/documents/2025USOMS-AchieveScheduleofEvents_001.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2025VEXIQ-USOSchedule_001.pdf",
+      "destination": "/documents/2025Engage-USOSchedule_001.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/22026USOMS-VRCScheduleofEvents_002.pdf",
+      "destination": "/documents/22026USOMS-AchieveScheduleofEvents_002.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/42026VEXIQMiddleSchool-USOSchedule_001.pdf",
+      "destination": "/documents/42026EngageMiddleSchool-USOSchedule_001.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/52026VEXIQElementarySchool-USOSchedule_002.pdf",
+      "destination": "/documents/52026EngageElementarySchool-USOSchedule_002.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/USOAwards-VEXIQ-Elementary.pdf",
+      "destination": "/documents/USO-Awards-Engage-Elementary.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/USOAwards-VEXIQ-MiddleSchool.pdf",
+      "destination": "/documents/USO-Awards-Engage-Middle-School.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/USOAwards-VRCHighSchool.pdf",
+      "destination": "/documents/USO-Awards-Achieve-High-School.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/USOAwards-VRCMiddleSchool.pdf",
+      "destination": "/documents/USO-Awards-Achieve-Middle-School.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/CREATEJr.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/CREATEJunior.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/CreateJr.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/createjr.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/CREATEOpen.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/OpenProgram.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/openprogram.php",
+      "destination": "/usopen",
+      "permanent": true
+    },
+    {
+      "source": "/createopen.php",
+      "destination": "/usopen",
       "permanent": true
     }
   ]
