@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>About — CREATE Foundation</title>
+<meta name="description" content="The CREATE Foundation is a 501(c)(3) non-profit in Omaha, NE that has supported students, teachers, and mentors in STEM through robotics competition since 2008."/>
+<link rel="canonical" href="https://www.create-found.org/about"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CREATE Foundation"/>
+<meta property="og:title" content="About — CREATE Foundation"/>
+<meta property="og:description" content="A nonprofit built on volunteers: the CREATE Foundation has supported students, teachers, and mentors in STEM through robotics competition since 2008."/>
+<meta property="og:url" content="https://www.create-found.org/about"/>
+<meta property="og:image" content="https://www.create-found.org/images/AboutPix03_000.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#e31937;--nav-h:56px;}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
+#nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
+.nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
+.nav-links{display:flex;gap:4px;list-style:none;}
+.nav-links a{font-size:13px;color:rgba(255,255,255,.85);text-decoration:none;padding:8px 12px;border-radius:6px;transition:background .15s;white-space:nowrap;}
+.nav-links a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-cta{background:var(--red)!important;color:#fff!important;border-radius:6px!important;}
+#hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none;}
+#hamburger span{display:block;width:22px;height:1.5px;background:#fff;}
+#mobile-menu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+#mobile-menu.open{display:flex}
+#mobile-menu a{font-size:28px;font-weight:300;color:#fff;text-decoration:none;padding:12px 24px;}
+#mobile-menu .mm-cta{font-size:22px;color:var(--red);font-weight:500;margin-top:20px;}
+#close-menu{position:absolute;top:20px;right:28px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
+
+.page-hero{padding:140px 40px 80px;text-align:center;}
+.section-eyebrow{font-size:11px;font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:16px;}
+.page-hero h1{font-size:clamp(32px,6vw,60px);font-weight:600;letter-spacing:-1px;line-height:1.05;margin-bottom:16px;}
+.page-hero p{font-size:17px;font-weight:300;color:rgba(255,255,255,.6);max-width:560px;margin:0 auto;line-height:1.65;}
+
+.btn{display:inline-block;padding:13px 36px;border-radius:30px;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:.3px;border:none;}
+.btn:hover{opacity:.88;transform:scale(1.01)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.35);}
+.btn-ghost:hover{background:rgba(255,255,255,.18)!important}
+.split{display:grid;grid-template-columns:1fr 1fr;min-height:88vh;}
+.split.reverse{direction:rtl}
+.split.reverse>*{direction:ltr}
+.split-img{position:relative;overflow:hidden;min-height:480px;}
+.split-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.split-img::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.2);}
+.split-body{background:#111;display:flex;flex-direction:column;justify-content:center;padding:80px 64px;}
+.split-body .section-eyebrow{text-align:left;}
+.split-body h2{font-size:clamp(26px,3.5vw,44px);font-weight:600;letter-spacing:-0.5px;line-height:1.1;margin-bottom:22px;text-align:left;}
+.split-body p{font-size:16px;font-weight:300;color:rgba(255,255,255,.68);line-height:1.78;margin-bottom:14px;}
+.about-split{border-top:1px solid #191919;min-height:min(70vh,640px);}
+.page-hero .section-eyebrow{font-size:11px;font-weight:500;color:var(--red);margin:0 auto 16px;}
+.about-split + footer{margin-top:0;}
+.about-split .split-body .btn{align-self:flex-start;margin-top:10px;}
+@media(max-width:900px){.split{grid-template-columns:1fr;min-height:auto;}.split.reverse{direction:ltr;}.split-img{min-height:300px;max-height:420px;}.split-body{padding:60px 32px;}}
+
+footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+.footer-logo{font-size:16px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:#fff;}
+.copy{font-size:12px;color:rgba(255,255,255,.28);margin-top:6px;display:block;}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;}
+.footer-links a{font-size:13px;color:rgba(255,255,255,.38);text-decoration:none;transition:color .15s;}
+.footer-links a:hover{color:rgba(255,255,255,.8)}
+
+@media(max-width:700px){
+  .nav-links{display:none;}
+  #hamburger{display:flex;}
+  footer{padding:32px 24px;flex-direction:column;align-items:flex-start;}
+  .page-hero{padding:120px 24px 60px;}
+}
+/* Universal header: page links only, same order on every page */
+.nav-links a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;}
+.nav-links a.nav-cta[aria-current="page"]{background:var(--red)!important;box-shadow:inset 0 -2px 0 #fff;}
+#mobile-menu{z-index:1100!important;}
+#mobile-menu a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:6px;}
+/* Header v2: universal page links + About; on-this-page section links in a slim second row */
+.subnav{position:absolute;top:var(--nav-h);left:0;right:0;height:38px;display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 28px;background:rgba(0,0,0,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);}
+.subnav-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.38);margin-right:10px;white-space:nowrap;}
+.subnav a{font-size:12px;color:rgba(255,255,255,.62);text-decoration:none;padding:6px 10px;border-radius:4px;white-space:nowrap;transition:color .15s,background .15s;}
+.subnav a:hover{color:#fff;background:rgba(255,255,255,.08);}
+html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
+#mobile-menu{overflow-y:auto;justify-content:safe center;padding:64px 0 32px;}
+#mobile-menu .mm-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:18px 0 2px;}
+#mobile-menu a.mm-sub{font-size:18px;opacity:.7;padding:6px 24px;}
+@media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="nav-logo" href="/" aria-label="CREATE Foundation home">
+    <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
+    <span id="nav-logo-text" style="display:none">CREATE</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/usopen">U.S. Open</a></li>
+    <li><a href="/usopen-documents">Documents</a></li>
+    <li><a href="/board">Board</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
+    <li><a href="/about" aria-current="page">About</a></li>
+  </ul>
+  <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
+</nav>
+
+<div id="mobile-menu">
+  <button id="close-menu" aria-label="Close menu">×</button>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/usopen" class="mm-link">U.S. Open</a>
+  <a href="/usopen-documents" class="mm-link">Documents</a>
+  <a href="/board" class="mm-link">Board</a>
+  <a href="/contact" class="mm-link">Contact</a>
+  <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
+  <a href="/about" class="mm-link" aria-current="page">About</a>
+</div>
+
+<div class="page-hero">
+  <p class="section-eyebrow">About Us</p>
+  <h1>A Nonprofit Built on Volunteers</h1>
+</div>
+
+<section id="about" class="split reverse about-split">
+  <div class="split-img"><img src="/images/AboutPix03_000.jpg" alt="CREATE Foundation team at tournament event"/></div>
+  <div class="split-body">
+    <p>The CREATE Foundation is a 501(c)(3) non-profit headquartered in Omaha, NE. Since 2008 we've supported students, teachers, and mentors in advancing STEM education through world-class robotics competition.</p>
+    <p>We also host international cultural exchange camps that blend language, technical skills, and cross-cultural understanding — inviting international teams to join U.S. teams in a unique learning experience.</p>
+    <p>Governed by an all-volunteer Board of Directors and Advisory Board located throughout the United States.</p>
+    <a id="about-board-link" href="/board" class="btn btn-ghost">Meet the Board →</a>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <span class="footer-logo">CREATE</span>
+    <span class="copy">© 2008–2026 CREATE Foundation · Omaha, NE</span>
+  </div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="contact.html">Contact</a>
+    <a href="legal.html">Legal</a>
+    <a href="donate.html">Donate</a>
+  </div>
+</footer>
+
+<script>
+const ham = document.getElementById('hamburger');
+const mm  = document.getElementById('mobile-menu');
+const cls = document.getElementById('close-menu');
+const closeMM = () => { mm.classList.remove('open'); document.body.style.overflow=''; };
+ham.addEventListener('click', () => { mm.classList.add('open'); document.body.style.overflow='hidden'; });
+cls.addEventListener('click', closeMM);
+mm.querySelectorAll('.mm-link').forEach(l => l.addEventListener('click', closeMM));
+</script>
+<script>
+// Board link follows BOARD_URL in the config Doc, like the homepage (fallback: /board).
+fetch('/api/config?t=' + Date.now()).then(r => r.ok ? r.text() : '').then(t => {
+  const m = /^\s*BOARD_URL\s*:\s*(\S+)\s*$/mi.exec(t || '');
+  if (m && /^(https?:\/\/|\/)/i.test(m[1])) document.getElementById('about-board-link').href = m[1];
+}).catch(() => {});
+</script>
+</body>
+</html>

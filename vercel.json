@@ -156,12 +156,12 @@
     },
     {
       "source": "/AboutUs.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
       "source": "/aboutus.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
@@ -242,6 +242,21 @@
     {
       "source": "/:year(\\d{4})-USO-Program.php",
       "destination": "/usopen-documents#results",
+      "permanent": true
+    },
+    {
+      "source": "/about.php",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/About.php",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/About_Us.php",
+      "destination": "/about",
       "permanent": true
     }
   ]

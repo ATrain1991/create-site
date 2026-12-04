@@ -2,6 +2,7 @@
 <html lang="en" class="has-subnav">
 <head>
 <meta charset="UTF-8"/>
+<script>if(location.hash.toLowerCase()==='#about')location.replace('/about');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>CREATE Foundation</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -234,12 +235,12 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   </a>
   <ul class="nav-links">
     <li><a href="/" aria-current="page">Home</a></li>
-    <li><a href="#about">About</a></li>
     <li><a href="/usopen">U.S. Open</a></li>
     <li><a href="/usopen-documents">Documents</a></li>
     <li><a href="/board">Board</a></li>
     <li><a href="/contact">Contact</a></li>
     <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
+    <li><a href="/about">About</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
   <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#announcements" data-sec="announcements">News</a><a href="#mission" data-sec="mission">Mission</a><a href="#events" data-sec="events">Events</a><a href="#volunteers" data-sec="volunteers">Volunteer</a><a href="#resources" data-sec="resources">Resources</a><a href="#sponsors" data-sec="sponsors">Sponsors</a></div>
@@ -249,12 +250,12 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
   <a href="/" class="mm-link" aria-current="page">Home</a>
-  <a href="#about" class="mm-link">About</a>
   <a href="/usopen" class="mm-link">U.S. Open</a>
   <a href="/usopen-documents" class="mm-link">Documents</a>
   <a href="/board" class="mm-link">Board</a>
   <a href="/contact" class="mm-link">Contact</a>
   <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
+  <a href="/about" class="mm-link">About</a>
   <p class="mm-label">On this page</p>
   <a href="#announcements" class="mm-link mm-sub" data-sec="announcements">News</a>
   <a href="#mission" class="mm-link mm-sub" data-sec="mission">Mission</a>
@@ -356,19 +357,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <a href="usopen.html" class="btn btn-primary" style="border-radius:30px;">View the <span id="banner-year">2026</span> U.S. Open →</a>
   </div>
 </div>
-
-<!-- ABOUT -->
-<section id="about" class="split reverse">
-  <div class="split-img"><img src="/images/AboutPix03_000.jpg" alt="CREATE Foundation team at tournament event"/></div>
-  <div class="split-body">
-    <p class="section-eyebrow">About Us</p>
-    <h2>A Nonprofit Built on Volunteers</h2>
-    <p>The CREATE Foundation is a 501(c)(3) non-profit headquartered in Omaha, NE. Since 2008 we've supported students, teachers, and mentors in advancing STEM education through world-class robotics competition.</p>
-    <p>We also host international cultural exchange camps that blend language, technical skills, and cross-cultural understanding — inviting international teams to join U.S. teams in a unique learning experience.</p>
-    <p>Governed by an all-volunteer Board of Directors and Advisory Board located throughout the United States.</p>
-    <a id="about-board-link" href="board.html" target="_blank" class="btn btn-ghost" style="align-self:flex-start;border-radius:30px;">Meet the Board →</a>
-  </div>
-</section>
 
 <!-- PHOTO STRIP 2 — after about -->
 <div class="photo-strip photo-strip-3">
@@ -547,7 +535,7 @@ function mapLegacyUrl(url, label) {
   const table = {
     '/': '/', '/index.php': '/', '/contact.php': '/contact', '/legalnotice.php': '/legal',
     '/board_of_directors.php': '/board', '/donate.php': '/donate', '/mission.php': '/#mission',
-    '/aboutus.php': '/#about', '/programs.php': '/#programs', '/volunteers.php': '/#volunteers',
+    '/aboutus.php': '/about', '/programs.php': '/#programs', '/volunteers.php': '/#volunteers',
     '/sponsors.php': '/#sponsors', '/team.php': '/#programs', '/links.php': '/'
   };
   if (table[path]) return table[path];
@@ -689,7 +677,7 @@ function applyConfig(cfg) {
   ['nav-donate-link','mm-donate-link','donate-btn','footer-donate'].forEach(id => setHref(id, cfg.DONATE_URL));
   ['footer-contact','volunteer-contact-link','sponsor-contact-link'].forEach(id => setHref(id, cfg.CONTACT_URL));
   setHref('footer-legal',    cfg.LEGAL_URL);
-  ['footer-board','about-board-link'].forEach(id => setHref(id, cfg.BOARD_URL));
+  ['footer-board'].forEach(id => setHref(id, cfg.BOARD_URL));
 }
 
 // ── FETCH from Google Drive export URL ──
