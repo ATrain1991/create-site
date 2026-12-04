@@ -109,7 +109,10 @@ section{position:relative;width:100%;overflow:hidden;}
 .divisions-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:12px;}
 .divisions-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
 .event-division{background:#0a0a0a;border:1px solid #1e1e1e;border-radius:12px;padding:20px 22px;transition:border-color .2s;}
-.event-division:hover{border-color:#363636;}
+.event-division:hover,.event-division:focus-within{border-color:#4a4a4a;background:#101010;}
+.event-division .program-card-main{cursor:pointer;}
+.event-division .program-card-main:focus-visible{outline:2px solid var(--red);outline-offset:6px;border-radius:6px;}
+.tournament-card .prog-level{display:none;} /* red eyebrows removed (Alex 2026-12-04); stay hidden even if re-added */
 .event-division .program-card-main{gap:6px;}
 .event-division h4{font-size:17px;font-weight:600;}
 .division-facts{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.5);}
@@ -332,24 +335,22 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 <!-- PROGRAMS -->
 <section id="events" class="sec-pad" style="background:#0a0a0a;">
   <span id="programs" class="anchor-alias" aria-hidden="true"></span>
-  <p class="section-eyebrow">Competitions</p>
   <h2 class="section-title">Events</h2>
   <div class="events-list">
     <article class="tournament-card">
       <div class="tournament-head">
         <div>
-          <span class="prog-level">Event</span>
-          <h3><a href="/usopen">U.S. Open Robotics Event</a></h3>
+                    <h3><a href="/usopen">U.S. Open Robotics Event</a></h3>
           <p class="tournament-meta" id="evt-usopen-meta">March 15–24, 2027 · Iowa West Field House, Council Bluffs, IA</p>
         </div>
         <a class="btn btn-ghost tournament-link" href="/usopen">Event page →</a>
       </div>
       <p class="divisions-label">Tournaments</p>
       <div class="divisions-list">
-        <div class="event-division" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">High School</span><h4>RECF Achieve High School</h4><span class="division-facts"><span id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></div>
-        <div class="event-division" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Middle School</span><h4>RECF Achieve Middle School</h4><span class="division-facts"><span id="evt-ms-grades">Grades 6–9</span><span id="evt-ms-dates">March 15–17</span></span></a><div class="program-docs"></div></div>
-        <div class="event-division" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Middle School</span><h4>RECF Engage Middle School</h4><span class="division-facts"><span id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
-        <div class="event-division" id="prog-iqel" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Elementary</span><h4>RECF Engage Elementary</h4><span class="division-facts"><span id="evt-iqel-grades">Grades 4–6</span><span id="evt-iqel-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen#achieve-hs"><h4>RECF Achieve High School</h4><span class="division-facts"><span id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen#achieve-ms"><h4>RECF Achieve Middle School</h4><span class="division-facts"><span id="evt-ms-grades">Grades 6–9</span><span id="evt-ms-dates">March 15–17</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen#engage-ms"><h4>RECF Engage Middle School</h4><span class="division-facts"><span id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-iqel" data-docs-ready="1"><a class="program-card-main" href="/usopen#engage-elem"><h4>RECF Engage Elementary</h4><span class="division-facts"><span id="evt-iqel-grades">Grades 4–6</span><span id="evt-iqel-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
       </div>
     </article>
   </div>
