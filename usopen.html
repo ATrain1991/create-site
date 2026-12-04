@@ -64,8 +64,7 @@ section{position:relative;width:100%;overflow:hidden;}
 @media(max-width:700px){.divisions-grid>.division-card{flex-basis:100%;}}
 .division-card{background:#111;border:1px solid #222;border-radius:16px;padding:36px 28px 28px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,background .2s;cursor:pointer;}
 .division-card:hover{background:#161616;border-color:#444;}
-.division-card{scroll-margin-top:calc(var(--nav-h) + 38px + 16px);}
-@media(max-width:900px){.division-card{scroll-margin-top:calc(var(--nav-h) + 16px);}}
+.division-card{scroll-margin-top:16px;} /* html scroll-padding-top already clears the header */
 .division-card.arrived{border-color:var(--red);box-shadow:0 0 0 2px rgba(230,30,60,.35);transition:border-color 1.2s,box-shadow 1.2s;}
 .division-card.open{background:#161616;border-color:#444;}
 .div-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
