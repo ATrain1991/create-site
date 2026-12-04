@@ -91,17 +91,17 @@
     },
     {
       "source": "/about.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
       "source": "/About.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
       "source": "/About_Us.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
@@ -176,12 +176,12 @@
     },
     {
       "source": "/AboutUs.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {
       "source": "/aboutus.php",
-      "destination": "/#about",
+      "destination": "/about",
       "permanent": true
     },
     {

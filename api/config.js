@@ -13,7 +13,7 @@ function mapLegacyUrl(url, label) {
   const table = {
     '/': '/', '/index.php': '/', '/contact.php': '/contact', '/legalnotice.php': '/legal',
     '/board_of_directors.php': '/board', '/donate.php': '/donate', '/mission.php': '/#mission',
-    '/aboutus.php': '/#about', '/programs.php': '/#programs', '/volunteers.php': '/#volunteers',
+    '/aboutus.php': '/about', '/programs.php': '/#programs', '/volunteers.php': '/#volunteers',
     '/sponsors.php': '/#sponsors', '/team.php': '/#programs', '/links.php': '/'
   };
   if (table[path]) return table[path];
