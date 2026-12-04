@@ -201,6 +201,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 #mobile-menu a.mm-sub{font-size:18px;opacity:.7;padding:6px 24px;}
 @media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
 .anchor-alias{display:block;height:0;}
+#mobile-menu .mm-divider{width:56px;border:none;border-top:1px solid rgba(255,255,255,.25);margin:18px auto 6px;}
 </style>
 </head>
 <body>
@@ -221,7 +222,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <li><a href="/about">About</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
-  <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#tournaments" data-sec="tournaments">Tournaments</a><a href="#venue" data-sec="venue">Venue</a><a href="#volunteers" data-sec="volunteers">Volunteer</a></div>
+  <div class="subnav" role="navigation" aria-label="On this page"><a href="#tournaments" data-sec="tournaments">Tournaments</a><a href="#venue" data-sec="venue">Venue</a><a href="#volunteers" data-sec="volunteers">Volunteer</a></div>
 </nav>
 
 <!-- MOBILE MENU -->
@@ -234,7 +235,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <a href="/contact" class="mm-link">Contact</a>
   <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
   <a href="/about" class="mm-link">About</a>
-  <p class="mm-label">On this page</p>
+  <hr class="mm-divider" aria-hidden="true"/>
   <a href="#tournaments" class="mm-link mm-sub" data-sec="tournaments">Tournaments</a>
   <a href="#venue" class="mm-link mm-sub" data-sec="venue">Venue</a>
   <a href="#volunteers" class="mm-link mm-sub" data-sec="volunteers">Volunteer</a>
