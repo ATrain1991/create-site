@@ -280,7 +280,8 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <p id="hero-sub">Competitive robotics that builds technical skills, teamwork, and leadership in students from elementary school through high school.</p>
     <div class="btn-row">
       <a href="/usopen" class="btn btn-primary">U.S. Open</a>
-      <a id="hero-webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><span id="hero-live-dot" class="live-dot" hidden><span class="sr-only">Live</span></span>U.S. Open Webcast</a>
+      <a id="hero-webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><span id="hero-live-dot" class="live-dot" hidden><span class="sr-only">Live</span></span>Webcast</a>
+      <a id="hero-volunteer-btn" href="/usopen#volunteers" class="btn btn-ghost">Volunteer</a>
     </div>
   </div>
   <div class="scroll-hint" onclick="document.getElementById('announcements').scrollIntoView({behavior:'smooth'})">
@@ -620,7 +621,7 @@ function setHeroWebcast(cfg) {
   if (external) { btn.target = '_blank'; btn.rel = 'noopener noreferrer'; } else { btn.removeAttribute('target'); btn.removeAttribute('rel'); }
   const live = heroLiveNow(cfg.USOPEN_META_DATES);
   dot.hidden = !live;
-  btn.setAttribute('aria-label', live ? 'U.S. Open Webcast (live now)' : 'U.S. Open Webcast');
+  btn.setAttribute('aria-label', live ? 'Webcast (live now)' : 'Webcast');
 }
 
 function applyConfig(cfg) {
