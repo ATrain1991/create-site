@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="has-subnav">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -207,6 +207,16 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 .nav-links a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;}
 .nav-links a.nav-cta[aria-current="page"]{background:var(--red)!important;box-shadow:inset 0 -2px 0 #fff;}
 #mobile-menu a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:6px;}
+/* Header v2: universal page links + About; on-this-page section links in a slim second row */
+.subnav{position:absolute;top:var(--nav-h);left:0;right:0;height:38px;display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 28px;background:rgba(0,0,0,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);}
+.subnav-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.38);margin-right:10px;white-space:nowrap;}
+.subnav a{font-size:12px;color:rgba(255,255,255,.62);text-decoration:none;padding:6px 10px;border-radius:4px;white-space:nowrap;transition:color .15s,background .15s;}
+.subnav a:hover{color:#fff;background:rgba(255,255,255,.08);}
+html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
+#mobile-menu{overflow-y:auto;justify-content:safe center;padding:64px 0 32px;}
+#mobile-menu .mm-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:18px 0 2px;}
+#mobile-menu a.mm-sub{font-size:18px;opacity:.7;padding:6px 24px;}
+@media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
 </style>
 <link rel="stylesheet" href="/assets/site.css"/>
 <script src="/assets/site.js"></script>
@@ -220,6 +230,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   </a>
   <ul class="nav-links">
     <li><a href="/">Home</a></li>
+    <li><a href="/#about">About</a></li>
     <li><a href="/usopen" aria-current="page">U.S. Open</a></li>
     <li><a href="/usopen-documents">Documents</a></li>
     <li><a href="/board">Board</a></li>
@@ -227,17 +238,23 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#divisions" data-sec="divisions">Divisions</a><a href="#venue" data-sec="venue">Venue</a><a href="#volunteers" data-sec="volunteers">Volunteer</a></div>
 </nav>
 
 <!-- MOBILE MENU -->
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
   <a href="/" class="mm-link">Home</a>
+  <a href="/#about" class="mm-link">About</a>
   <a href="/usopen" class="mm-link" aria-current="page">U.S. Open</a>
   <a href="/usopen-documents" class="mm-link">Documents</a>
   <a href="/board" class="mm-link">Board</a>
   <a href="/contact" class="mm-link">Contact</a>
   <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
+  <p class="mm-label">On this page</p>
+  <a href="#divisions" class="mm-link mm-sub" data-sec="divisions">Divisions</a>
+  <a href="#venue" class="mm-link mm-sub" data-sec="venue">Venue</a>
+  <a href="#volunteers" class="mm-link mm-sub" data-sec="volunteers">Volunteer</a>
 </div>
 
 <!-- HERO -->
@@ -823,5 +840,8 @@ const navEl = document.getElementById('nav');
 window.addEventListener('scroll', () => navEl.classList.toggle('solid', window.scrollY > 60), {passive:true});
 
 </script>
+<script>/* on-this-page links: hide any whose section is not shown */
+(function(){function sync(){document.querySelectorAll('[data-sec]').forEach(function(a){var t=document.getElementById(a.getAttribute('data-sec'));a.style.display=(!t||t.hidden||getComputedStyle(t).display==='none')?'none':'';});}
+document.addEventListener('DOMContentLoaded',sync);window.addEventListener('load',sync);setTimeout(sync,1500);setTimeout(sync,4000);})();</script>
 </body>
 </html>
