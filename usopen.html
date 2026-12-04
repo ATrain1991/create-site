@@ -64,6 +64,9 @@ section{position:relative;width:100%;overflow:hidden;}
 @media(max-width:700px){.divisions-grid>.division-card{flex-basis:100%;}}
 .division-card{background:#111;border:1px solid #222;border-radius:16px;padding:36px 28px 28px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,background .2s;cursor:pointer;}
 .division-card:hover{background:#161616;border-color:#444;}
+.division-card{scroll-margin-top:calc(var(--nav-h) + 38px + 16px);}
+@media(max-width:900px){.division-card{scroll-margin-top:calc(var(--nav-h) + 16px);}}
+.division-card.arrived{border-color:var(--red);box-shadow:0 0 0 2px rgba(230,30,60,.35);transition:border-color 1.2s,box-shadow 1.2s;}
 .division-card.open{background:#161616;border-color:#444;}
 .div-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
 .div-header-left{display:flex;flex-direction:column;gap:6px;}
@@ -276,7 +279,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <h2 class="section-title">Tournaments</h2>
   <div class="divisions-grid">
 
-    <div class="division-card" onclick="toggleDiv(this)">
+    <div class="division-card" id="achieve-hs" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
           <h3>RECF Achieve High School</h3>
@@ -305,7 +308,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       <button type="button" class="div-toggle" aria-expanded="false" aria-controls="hs-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
-    <div class="division-card" onclick="toggleDiv(this)">
+    <div class="division-card" id="achieve-ms" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
           <h3>RECF Achieve Middle School</h3>
@@ -334,7 +337,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       <button type="button" class="div-toggle" aria-expanded="false" aria-controls="ms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
-    <div class="division-card" onclick="toggleDiv(this)">
+    <div class="division-card" id="engage-ms" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
           <h3>RECF Engage Middle School</h3>
@@ -363,7 +366,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
-    <div class="division-card" onclick="toggleDiv(this)">
+    <div class="division-card" id="engage-elem" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
           <h3>RECF Engage Elementary</h3>
@@ -857,6 +860,20 @@ function toggleDiv(card) {
     const t = btn.querySelector('.div-toggle-text'); if (t) t.textContent = open ? 'Less info' : 'More info';
   }
 }
+
+// Arriving from a homepage tournament card (/usopen#achieve-hs etc.): open that card, scroll it below the header, highlight briefly.
+(function(){
+  function arrive(){
+    var id=(location.hash||'').slice(1); if(!/^(achieve-hs|achieve-ms|engage-ms|engage-elem)$/.test(id)) return;
+    var card=document.getElementById(id); if(!card) return;
+    if(!card.classList.contains('open')) toggleDiv(card);
+    var go=function(){card.scrollIntoView({block:'start'});};
+    go(); setTimeout(go,400); setTimeout(go,1200);
+    card.classList.add('arrived'); setTimeout(function(){card.classList.remove('arrived');},2600);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrive); else arrive();
+  window.addEventListener('hashchange',arrive);
+})();
 
 // NAV scroll
 const navEl = document.getElementById('nav');
