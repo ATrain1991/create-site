@@ -754,9 +754,9 @@ async function fetchConfig(exportUrl) {
 (async function init() {
   let activeCfg = DEFAULTS;
   try { applyConfig(activeCfg); } catch (e) { console.warn('applyConfig defaults', e); }
-  const urlToTry = localStorage.getItem('create_config_url') || EXPORT_URL;
+  try { localStorage.removeItem('create_config_url'); } catch (e) {}
   try {
-    activeCfg = await fetchConfig(urlToTry);
+    activeCfg = await fetchConfig(EXPORT_URL);
     applyConfig(activeCfg);
   } catch(e) {
     console.warn('config load failed, using defaults', e);

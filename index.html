@@ -11,43 +11,9 @@
 html{scroll-behavior:smooth}
 body{font-family:'Inter',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
 
-/* SETUP OVERLAY */
-#setup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;}
-#setup-overlay.hidden{display:none}
-.setup-box{background:#111;border:1px solid #2a2a2a;border-radius:20px;padding:48px;max-width:540px;width:100%;}
-.setup-box h2{font-size:22px;font-weight:600;margin-bottom:8px;}
-.setup-box .sub{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:32px;line-height:1.65;}
-.setup-step{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start;}
-.step-num{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:600;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;}
-.step-text{font-size:14px;color:rgba(255,255,255,.65);line-height:1.65;}
-.step-text strong{color:#fff;}
-.setup-divider{border:none;border-top:1px solid #222;margin:28px 0;}
-.setup-label{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
-.url-input-row{display:flex;gap:10px;flex-wrap:wrap;}
-#doc-url-input{flex:1;min-width:200px;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:12px 16px;color:#fff;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s;}
-#doc-url-input:focus{border-color:#555;}
-#doc-url-input::placeholder{color:rgba(255,255,255,.2);}
-.btn-setup{background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;transition:opacity .15s;}
-.btn-setup:hover{opacity:.85}
-#setup-error{color:#ff7070;font-size:13px;margin-top:12px;display:none;line-height:1.5;}
-.skip-link{display:block;text-align:center;margin-top:20px;font-size:13px;color:rgba(255,255,255,.28);cursor:pointer;text-decoration:underline;}
-.skip-link:hover{color:rgba(255,255,255,.55);}
-
-/* CONFIG BAR */
-#config-bar{background:#0f0f0f;border-bottom:1px solid #1e1e1e;padding:9px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
-#config-bar.hidden{display:none}
-#config-bar p{font-size:12px;color:rgba(255,255,255,.4);}
-#config-bar p span{color:rgba(255,255,255,.7);}
-.config-bar-btns{display:flex;gap:8px;}
-.cb-btn{font-size:12px;padding:5px 13px;border-radius:7px;font-family:inherit;cursor:pointer;border:1px solid #2a2a2a;background:transparent;color:rgba(255,255,255,.5);transition:all .15s;}
-.cb-btn:hover{background:#1e1e1e;color:#fff;}
-.cb-btn.primary{background:var(--red);border-color:var(--red);color:#fff;}
-.cb-btn.primary:hover{opacity:.85;}
-
 /* NAV */
 #nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;transition:background .4s,backdrop-filter .4s;}
 #nav.solid{background:rgba(0,0,0,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);}
-#nav.nudged{top:37px;}
 .nav-logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none;text-transform:uppercase;}
 .nav-links{display:flex;gap:4px;list-style:none;}
 .nav-links a{font-size:13px;font-weight:400;color:rgba(255,255,255,.85);text-decoration:none;padding:8px 12px;border-radius:6px;transition:background .15s;white-space:nowrap;}
@@ -224,44 +190,6 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 </style>
 </head>
 <body>
-
-<!-- SETUP OVERLAY -->
-<div id="setup-overlay">
-  <div class="setup-box">
-    <h2>Connect Your Config Doc</h2>
-    <p class="sub">One-time setup — link your "Create Site Config" Google Doc so the site updates automatically each season. Takes about 60 seconds.</p>
-    <div class="setup-step">
-      <div class="step-num">1</div>
-      <div class="step-text">Open <strong>Create Site Config</strong> in Google Drive and click <strong>Share</strong></div>
-    </div>
-    <div class="setup-step">
-      <div class="step-num">2</div>
-      <div class="step-text">Under "General access" change it from <strong>Restricted</strong> to <strong>Anyone with the link</strong> — make sure it's set to <strong>Viewer</strong></div>
-    </div>
-    <div class="setup-step">
-      <div class="step-num">3</div>
-      <div class="step-text">Click <strong>Copy link</strong> and paste it below</div>
-    </div>
-    <hr class="setup-divider"/>
-    <p class="setup-label">Paste your Google Doc link</p>
-    <div class="url-input-row">
-      <input id="doc-url-input" type="text" placeholder="https://docs.google.com/document/d/…"/>
-      <button class="btn-setup" onclick="saveDocUrl()">Connect</button>
-    </div>
-    <p id="setup-error">Couldn't load the doc. Make sure you set sharing to "Anyone with the link → Viewer" and try again.</p>
-    <span class="skip-link" onclick="skipSetup()">Skip for now — use default content</span>
-  </div>
-</div>
-
-<!-- CONFIG BAR -->
-<div id="config-bar" class="hidden">
-  <p>Config doc: <span id="config-status">loading…</span></p>
-  <div class="config-bar-btns">
-    <button class="cb-btn" onclick="reloadConfig()">↻ Refresh</button>
-    <button class="cb-btn" onclick="changeDoc()">Change doc</button>
-    <button class="cb-btn primary" id="open-doc-btn">Edit config →</button>
-  </div>
-</div>
 
 <!-- NAV -->
 <nav id="nav">
@@ -729,83 +657,17 @@ async function fetchConfig(exportUrl) {
   throw lastErr || new Error('fetch failed');
 }
 
-// ── SAVE doc URL from setup form ──
-async function saveDocUrl() {
-  const raw = (document.getElementById('doc-url-input').value || '').trim();
-  if (!raw) return;
-  // Extract doc ID and build export URL
-  const m = raw.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
-  const exportUrl = m
-    ? `https://docs.google.com/document/d/${m[1]}/export?format=txt`
-    : (raw.includes('export?format=txt') ? raw : null);
-  if (!exportUrl) { document.getElementById('setup-error').style.display='block'; return; }
-
-  document.getElementById('setup-error').style.display = 'none';
-  try {
-    const cfg = await fetchConfig(exportUrl);
-    localStorage.setItem('create_config_url', exportUrl);
-    applyConfig(cfg);
-    showConfigBar(exportUrl, 'connected ✓');
-    document.getElementById('setup-overlay').classList.add('hidden');
-  } catch(e) {
-    document.getElementById('setup-error').style.display = 'block';
-  }
-}
-
-async function reloadConfig() {
-  const url = localStorage.getItem('create_config_url') || EXPORT_URL;
-  setStatus('refreshing…');
-  try {
-    applyConfig(await fetchConfig(url));
-    setStatus('up to date ✓');
-  } catch(e) {
-    setStatus('could not reach doc — showing cached content');
-  }
-}
-
-function skipSetup() {
-  applyConfig(DEFAULTS);
-  document.getElementById('setup-overlay').classList.add('hidden');
-  document.getElementById('config-bar').classList.add('hidden');
-}
-
-function changeDoc() {
-  localStorage.removeItem('create_config_url');
-  document.getElementById('config-bar').classList.add('hidden');
-  document.getElementById('setup-overlay').classList.remove('hidden');
-}
-
-function setStatus(msg) { document.getElementById('config-status').textContent = msg; }
-
-function showConfigBar(exportUrl, status) {
-  const bar = document.getElementById('config-bar');
-  bar.classList.remove('hidden');
-  document.getElementById('nav').classList.add('nudged');
-  setStatus(status || 'loaded ✓');
-  const m = exportUrl.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
-  if (m) document.getElementById('open-doc-btn').onclick = () =>
-    window.open(`https://docs.google.com/document/d/${m[1]}/edit`, '_blank');
-}
-
 // ── INIT ──
+// Content always comes from the site's own /api/config proxy (the Doc is fixed in
+// api/config.js). Doc status lives on the unlinked /admin page; nothing about the
+// config is shown to visitors, and visitors cannot switch docs.
 (async function init() {
-  // Always try the hardcoded doc ID first (it's already in the file)
-  // If it works, skip setup entirely. If not, check localStorage for a custom URL.
   applyConfig(DEFAULTS);
-
-  // Always hide the setup overlay — doc ID is baked into the file
-  document.getElementById('setup-overlay').classList.add('hidden');
-
-  const urlToTry = localStorage.getItem('create_config_url') || EXPORT_URL;
+  try { localStorage.removeItem('create_config_url'); } catch (e) {}
   try {
-    const cfg = await fetchConfig(urlToTry);
-    applyConfig(cfg);
-    showConfigBar(urlToTry, 'loaded ✓');
-  } catch(e) {
-    // Doc not yet public — silently use defaults
-    if (localStorage.getItem('create_config_url')) {
-      showConfigBar(urlToTry, 'doc unreachable — using defaults');
-    }
+    applyConfig(await fetchConfig(EXPORT_URL));
+  } catch (e) {
+    console.warn('Config Doc unreachable; showing built-in defaults', e);
   }
 })();
 
