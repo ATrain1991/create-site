@@ -103,6 +103,18 @@ section{position:relative;width:100%;overflow:hidden;}
 .prog-level{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--red);}
 .prog-tag{display:inline-block;font-size:11px;color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.13);padding:4px 12px;border-radius:20px;letter-spacing:.5px;align-self:flex-start;}
 
+/* EVENTS: event -> tournament -> divisions (flat rows, branch style) */
+.anchor-alias{position:absolute;top:0;}
+.events-list{max-width:1000px;margin:0 auto;}
+.tournament-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px;}
+.tournament-head h3{font-size:clamp(28px,3.4vw,38px);font-weight:600;margin:6px 0 6px;}
+.tournament-head h3 a{color:#fff;text-decoration:none;}
+.tournament-head h3 a:hover{text-decoration:underline;}
+.tournament-meta{font-size:15px;color:rgba(255,255,255,.6);}
+.divisions-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px;}
+.program-row .division-facts{grid-column:3/4;grid-row:1/2;display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.5);justify-self:end;}
+.program-row .division-facts .prog-tag{border-radius:2px;}
+@media(max-width:760px){.program-row .division-facts{grid-column:auto;grid-row:auto;justify-self:start;}}
 
 /* DONATE */
 #donate{min-height:100svh;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 40px;position:relative;}
@@ -171,10 +183,10 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 .program-row{border-top:1px solid #262626;padding:26px 0;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:start;}
 .program-row:last-child{border-bottom:1px solid #262626;}
 .program-row .program-card-main{display:grid;grid-template-columns:170px 1fr auto;gap:6px 28px;align-items:baseline;text-decoration:none;color:inherit;}
-.program-row .program-card-main:hover h3{text-decoration:underline;}
-.program-row h3{font-size:26px;font-weight:600;}
+.program-row .program-card-main:hover h4{text-decoration:underline;}
+.program-row h3,.program-row h4{font-size:26px;font-weight:600;}
 .program-row p{grid-column:2/3;font-size:15px;color:rgba(255,255,255,.6);line-height:1.6;}
-.program-row .prog-tag{grid-column:3/4;grid-row:1/2;border-radius:2px;}
+.program-row .prog-tag{border-radius:2px;}
 .program-row .program-docs{grid-column:1/-1;}
 /* VOLUNTEERS */
 .vol-split{display:grid;grid-template-columns:1fr 1fr;gap:48px;max-width:1100px;margin:0 auto;align-items:start;}
@@ -195,7 +207,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   .usopen-band img{aspect-ratio:3/2;height:auto;}
   .usopen-band-text{padding:40px 24px 8px;}
   .program-row .program-card-main{grid-template-columns:1fr;}
-  .program-row p,.program-row .prog-tag{grid-column:auto;grid-row:auto;justify-self:start;}
+  .program-row p{grid-column:auto;grid-row:auto;justify-self:start;}
   .vol-split{grid-template-columns:1fr;gap:28px;}
 }
 /* Universal header: page links only, same order on every page */
@@ -242,7 +254,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     <h1 id="hero-title">Competitive Robotics from Omaha Since 2008</h1>
     <p id="hero-sub">CREATE Foundation is a 501(c)(3) that runs VEX robotics tournaments for elementary, middle and high school teams, including the U.S. Open Robotics Tournament in Council Bluffs, Iowa.</p>
     <div class="btn-row">
-      <a href="#programs" class="btn btn-primary">Programs</a>
+      <a href="#events" class="btn btn-primary">Events</a>
       <a href="/usopen" class="btn btn-ghost"><span id="hero-season-btn">2027</span> U.S. Open</a>
     </div>
   </div>
@@ -286,7 +298,8 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 </section>
 
 <!-- PROGRAMS -->
-<section id="programs" style="background:#0a0a0a;">
+<section id="events" style="background:#0a0a0a;position:relative;">
+  <span id="programs" class="anchor-alias" aria-hidden="true"></span>
   <div class="usopen-band">
     <img src="/images/2411b_d0359.JPG" alt="Two VEX robots loaded with tennis balls face off on the field, robot 24 in front, as students in team shirts watch from behind the barrier" width="700" height="469"/>
     <div class="usopen-band-text">
@@ -301,12 +314,24 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   </div>
   <div class="sec-pad" style="padding-top:80px;">
     <p class="section-eyebrow">Competitions</p>
-    <h2 class="section-title">Our Programs</h2>
-    <ul class="program-list">
-      <li class="program-row" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">High School</span><h3>RECF Achieve High School</h3><p>VEX Robotics Competition for high school teams: game-based engineering challenges that demand design, build and programming skill.</p><span class="prog-tag" id="prog-hs-grades">Grades 9–12</span></a><div class="program-docs"></div></li>
-      <li class="program-row" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">Middle School</span><h3>RECF Achieve Middle School</h3><p>The same VEX Robotics Competition game in a division for middle school teams, building foundational STEM skills.</p><span class="prog-tag" id="prog-ms-grades">Grades 6–9</span></a><div class="program-docs"></div></li>
-      <li class="program-row" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">Elementary &amp; Middle</span><h3>RECF Engage</h3><p>An introductory program built on cooperative play and teamwork, and an on-ramp to competitive robotics.</p><span class="prog-tag" id="prog-engage-grades">Grades 4–8</span></a><div class="program-docs"></div></li>
-    </ul>
+    <h2 class="section-title">Events</h2>
+    <div class="events-list">
+      <div class="tournament-head">
+        <div>
+          <span class="prog-level">Tournament</span>
+          <h3><a href="/usopen">U.S. Open Robotics Tournament</a></h3>
+          <p class="tournament-meta" id="evt-usopen-meta">March 15–24, 2027 · Iowa West Field House, Council Bluffs, IA</p>
+        </div>
+        <a class="btn btn-ghost" href="/usopen">Tournament page</a>
+      </div>
+      <p class="divisions-label">Divisions</p>
+      <ul class="program-list">
+      <li class="program-row" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">High School</span><h4>RECF Achieve High School</h4><p>VEX Robotics Competition for high school teams: game-based engineering challenges that demand design, build and programming skill.</p><span class="division-facts"><span class="prog-tag" id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></li>
+      <li class="program-row" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">Middle School</span><h4>RECF Achieve Middle School</h4><p>The same VEX Robotics Competition game in a division for middle school teams, building foundational STEM skills.</p><span class="division-facts"><span class="prog-tag" id="evt-ms-grades">Grades 6–9</span><span id="evt-ms-dates">March 15–17</span></span></a><div class="program-docs"></div></li>
+      <li class="program-row" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">Middle School</span><h4>RECF Engage Middle School</h4><p>An introductory program built on cooperative play and teamwork, and an on-ramp to competitive robotics.</p><span class="division-facts"><span class="prog-tag" id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></li>
+      <li class="program-row" id="prog-iqel" data-docs-ready="1"><a class="program-card-main" href="/usopen#divisions"><span class="prog-level">Elementary</span><h4>RECF Engage Elementary</h4><p>The same cooperative RECF Engage format in a division for elementary school teams.</p><span class="division-facts"><span class="prog-tag" id="evt-iqel-grades">Grades 4–6</span><span id="evt-iqel-dates">March 22–24</span></span></a><div class="program-docs"></div></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -506,7 +531,7 @@ function mapLegacyUrl(url, label) {
     if (/polic|guideline/.test(lbl)) return '/usopen-documents#policies';
     if (/conduct|waiver/.test(lbl)) return '/usopen-documents#code-of-conduct';
     if (/result/.test(lbl)) return '/usopen-documents#results';
-    if (/createu\.s\.open|championship|^\/2026\.php|pegperfect|uso-program/.test(path)) return '/usopen';
+    if (/createu\.s\.open|champion|^\/2026\.php|pegperfect|uso-program/.test(path)) return '/usopen';
     return '/';
   }
   return url;
@@ -546,14 +571,16 @@ function applyConfig(cfg) {
   document.getElementById('hero-season-btn').textContent = cfg.SEASON_YEAR;
   document.getElementById('ann-season').textContent = cfg.SEASON_YEAR;
   // Footer copyright year is set from today's date by /assets/site.js, not SEASON_YEAR.
-  // Program grade chips follow the U.S. Open division grades in the Doc.
-  const gradeRange = (v) => { const m = String(v || '').match(/(\d+)\D+(\d+)/); return m ? [+m[1], +m[2]] : null; };
-  const setGrades = (id, range) => { const el = document.getElementById(id); if (el && range) el.textContent = `Grades ${range[0]}–${range[1]}`; };
-  setGrades('prog-hs-grades', gradeRange(cfg.USOPEN_HS_GRADES));
-  setGrades('prog-ms-grades', gradeRange(cfg.USOPEN_MS_GRADES));
-  const gEl = gradeRange(cfg.USOPEN_IQEL_GRADES), gMs = gradeRange(cfg.USOPEN_IQMS_GRADES);
-  if (gEl && gMs) setGrades('prog-engage-grades', [Math.min(gEl[0], gMs[0]), Math.max(gEl[1], gMs[1])]);
   document.getElementById('banner-title').textContent = cfg.BANNER_TITLE;
+  // Events: U.S. Open tournament facts and division grades/dates come from the Doc.
+  const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+  const gradeText = (v) => { const m = String(v || '').match(/(\d+)\D+(\d+)/); return m ? `Grades ${m[1]}–${m[2]}` : ''; };
+  const where = [cfg.USOPEN_META_VENUE, cfg.USOPEN_META_CITY].filter(Boolean).join(', ');
+  setText('evt-usopen-meta', [cfg.USOPEN_META_DATES, where].filter(Boolean).join(' · '));
+  ['hs', 'ms', 'iqms', 'iqel'].forEach(p => {
+    setText(`evt-${p}-grades`, gradeText(cfg[`USOPEN_${p.toUpperCase()}_GRADES`]));
+    setText(`evt-${p}-dates`, cfg[`USOPEN_${p.toUpperCase()}_DATES`]);
+  });
   document.getElementById('banner-sub').textContent   = cfg.BANNER_SUBTITLE;
   document.getElementById('banner-year').textContent  = cfg.SEASON_YEAR;
 
