@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>U.S. Open Robotics Tournament — CREATE Foundation</title>
+<title>U.S. Open Robotics Event — CREATE Foundation</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -200,6 +200,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 #mobile-menu .mm-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:18px 0 2px;}
 #mobile-menu a.mm-sub{font-size:18px;opacity:.7;padding:6px 24px;}
 @media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
+.anchor-alias{display:block;height:0;}
 </style>
 </head>
 <body>
@@ -220,7 +221,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <li><a href="/about">About</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
-  <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#divisions" data-sec="divisions">Divisions</a><a href="#venue" data-sec="venue">Venue</a><a href="#volunteers" data-sec="volunteers">Volunteer</a></div>
+  <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#tournaments" data-sec="tournaments">Tournaments</a><a href="#venue" data-sec="venue">Venue</a><a href="#volunteers" data-sec="volunteers">Volunteer</a></div>
 </nav>
 
 <!-- MOBILE MENU -->
@@ -234,7 +235,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
   <a href="/about" class="mm-link">About</a>
   <p class="mm-label">On this page</p>
-  <a href="#divisions" class="mm-link mm-sub" data-sec="divisions">Divisions</a>
+  <a href="#tournaments" class="mm-link mm-sub" data-sec="tournaments">Tournaments</a>
   <a href="#venue" class="mm-link mm-sub" data-sec="venue">Venue</a>
   <a href="#volunteers" class="mm-link mm-sub" data-sec="volunteers">Volunteer</a>
 </div>
@@ -244,10 +245,10 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <div class="hero-bg"></div>
   <div class="hero-content">
     <p class="hero-eyebrow" id="hero-eyebrow">March 16–28, 2026 · Council Bluffs, IA</p>
-    <h1 id="hero-title">U.S. Open Robotics<br>Tournament</h1>
-    <p id="hero-sub">Four divisions. Thousands of students. One tournament week.</p>
+    <h1 id="hero-title">U.S. Open Robotics<br>Event</h1>
+    <p id="hero-sub">Four tournaments. Thousands of students. One event week.</p>
     <div class="btn-row">
-      <a href="#divisions" class="btn btn-primary">View Divisions</a>
+      <a href="#tournaments" class="btn btn-primary">View Tournaments</a>
       <a id="webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" class="btn btn-ghost">Watch Webcast →</a>
     </div>
   </div>
@@ -258,13 +259,14 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <div class="meta-item"><span class="meta-label">Dates</span><span class="meta-value" id="meta-dates">March 16–28, 2026</span></div>
   <div class="meta-item"><span class="meta-label">Location</span><span class="meta-value" id="meta-venue">Iowa West Field House</span></div>
   <div class="meta-item"><span class="meta-label">City</span><span class="meta-value" id="meta-city">Council Bluffs, IA</span></div>
-  <div class="meta-item"><span class="meta-label">Divisions</span><span class="meta-value">4</span></div>
+  <div class="meta-item"><span class="meta-label">Tournaments</span><span class="meta-value">4</span></div>
 </div>
 
 <!-- DIVISIONS -->
 <section id="divisions" class="sec-pad" style="background:#0a0a0a;">
   <p class="section-eyebrow">Competition</p>
-  <h2 class="section-title">Tournament Divisions</h2>
+  <span id="tournaments" class="anchor-alias" aria-hidden="true"></span>
+  <h2 class="section-title">Tournaments</h2>
   <div class="divisions-grid">
 
     <div class="division-card" onclick="toggleDiv(this)">
@@ -286,7 +288,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       </div>
       <div class="div-expand">
         <div class="div-expand-inner">
-          <p class="div-details-text" id="ms-details">Middle school teams compete in the same "Pinnacle" game as high school in a division tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.</p>
+          <p class="div-details-text" id="ms-details">Middle school teams compete in the same "Pinnacle" game as high school in a tournament tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.</p>
           <div class="div-btn-row">
             <a id="ms-reg-link" href="https://recfevents.org/Events/Details/707" target="_blank" rel="noopener" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="ms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
@@ -389,14 +391,14 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 <!-- VENUE -->
 <section id="venue" class="sec-pad" style="background:#0f0f0f;">
   <p class="section-eyebrow">Location</p>
-  <h2 class="section-title">Tournament Venue</h2>
+  <h2 class="section-title">Event Venue</h2>
   <div class="venue-split">
     <div class="venue-img">
       <img src="/images/2411b_d0359.JPG" alt="Iowa West Field House" loading="lazy"/>
     </div>
     <div class="venue-body">
       <h3 id="venue-name">Iowa West Field House</h3>
-      <p id="venue-desc">Home of the U.S. Open Robotics Tournament, the Iowa West Field House is a world-class facility in Council Bluffs, Iowa — just across the river from Omaha, Nebraska.</p>
+      <p id="venue-desc">Home of the U.S. Open Robotics Event, the Iowa West Field House is a world-class facility in Council Bluffs, Iowa — just across the river from Omaha, Nebraska.</p>
       <div class="venue-address">
         <span>📍</span>
         <span id="venue-address">5 Arena Way<br>Council Bluffs, IA 51501</span>
@@ -426,7 +428,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- PAST YEARS -->
 <section id="history" class="sec-pad" style="background:#0a0a0a;">
-  <p class="section-eyebrow">Tournament History</p>
+  <p class="section-eyebrow">Event History</p>
   <h2 class="section-title">Past U.S. Opens</h2>
   <div class="history-grid" id="history-grid"></div>
 </section>
@@ -484,8 +486,8 @@ const DEFAULTS = {
   BOARD_URL: 'board.html',
 
   USOPEN_HERO_EYEBROW: 'March 16–28, {YEAR} · Council Bluffs, IA',
-  USOPEN_HERO_TITLE: 'U.S. Open Robotics<br>Tournament',
-  USOPEN_HERO_SUB: 'Four divisions. Thousands of students. One tournament week.',
+  USOPEN_HERO_TITLE: 'U.S. Open Robotics<br>Event',
+  USOPEN_HERO_SUB: 'Four tournaments. Thousands of students. One event week.',
   USOPEN_WEBCAST_URL: 'https://create-webcast.netlify.app/home',
 
   USOPEN_META_DATES: 'March 16–28, {YEAR}',
@@ -505,7 +507,7 @@ const DEFAULTS = {
   USOPEN_MS_GRADES: '6th – 9th',
   USOPEN_MS_DATES: 'March 19–21',
   USOPEN_MS_FEE: '$900',
-  USOPEN_MS_DETAILS: 'Middle school teams compete in the same "Pinnacle" game as high school in a division tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.',
+  USOPEN_MS_DETAILS: 'Middle school teams compete in the same "Pinnacle" game as high school in a tournament tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.',
   USOPEN_MS_REG_URL: 'https://recfevents.org/Events/Details/707',
   USOPEN_MS_SCHEDULE_URL: 'https://docs.google.com/document/d/1EZpvEwoZWpwMiWQrLwPFrwDU7sgz33Un/edit?usp=sharing',
   USOPEN_MS_QUAL_URL: 'https://docs.google.com/document/d/12bsIgIZuqn415tQ8Kq2DOBvI9yGvAqSSjlJnbqWvomc/edit?usp=sharing',
@@ -540,7 +542,7 @@ const DEFAULTS = {
   USOPEN_DOC_6_LABEL: 'Site Policies & Guidelines',   USOPEN_DOC_6_TYPE: 'PDF',  USOPEN_DOC_6_URL: '',
 
   USOPEN_VENUE_NAME: 'Iowa West Field House',
-  USOPEN_VENUE_DESC: 'Home of the U.S. Open Robotics Tournament, the Iowa West Field House is a world-class facility in Council Bluffs, Iowa — just across the river from Omaha, Nebraska.',
+  USOPEN_VENUE_DESC: 'Home of the U.S. Open Robotics Event, the Iowa West Field House is a world-class facility in Council Bluffs, Iowa — just across the river from Omaha, Nebraska.',
   USOPEN_VENUE_ADDRESS: '5 Arena Way<br>Council Bluffs, IA 51501',
   USOPEN_VENUE_MAP_URL: 'https://maps.google.com/?q=5+Arena+Way+Council+Bluffs+IA',
 
