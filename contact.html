@@ -67,31 +67,39 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   #hamburger{display:flex;}
   footer{padding:32px 24px;flex-direction:column;align-items:flex-start;}
 }
+/* Universal header: page links only, same order on every page */
+.nav-links a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;}
+.nav-links a.nav-cta[aria-current="page"]{background:var(--red)!important;box-shadow:inset 0 -2px 0 #fff;}
+#mobile-menu{z-index:1100!important;}
+#mobile-menu a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:6px;}
 </style>
 </head>
 <body>
 
 <nav id="nav">
-  <a class="nav-logo" href="index.html">
+  <a class="nav-logo" href="/" aria-label="CREATE Foundation home">
     <span style="display:inline-block;height:38px;overflow:hidden;vertical-align:middle;"><img src="create-logo.png.png" alt="CREATE" style="height:95px;width:auto;margin-top:-20px;" onerror="this.parentElement.style.display='none';document.getElementById('nav-logo-text').style.display='inline'"/></span>
     <span id="nav-logo-text" style="display:none">CREATE</span>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#announcements">News</a></li>
-    <li><a href="index.html#programs">Programs</a></li>
-    <li><a href="index.html#volunteers">Volunteer</a></li>
-    <li><a href="index.html#sponsors">Sponsors</a></li>
-    <li><a href="donate.html" class="nav-cta">Donate</a></li>
+    <li><a href="/">Home</a></li>
+    <li><a href="/usopen">U.S. Open</a></li>
+    <li><a href="/usopen-documents">Documents</a></li>
+    <li><a href="/board">Board</a></li>
+    <li><a href="/contact" aria-current="page">Contact</a></li>
+    <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu"><span></span><span></span><span></span></button>
 </nav>
 
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
-  <a href="index.html" class="mm-link">Home</a>
-  <a href="index.html#programs" class="mm-link">Programs</a>
-  <a href="index.html#volunteers" class="mm-link">Volunteer</a>
-  <a href="donate.html" class="mm-cta">Donate →</a>
+  <a href="/" class="mm-link">Home</a>
+  <a href="/usopen" class="mm-link">U.S. Open</a>
+  <a href="/usopen-documents" class="mm-link">Documents</a>
+  <a href="/board" class="mm-link">Board</a>
+  <a href="/contact" class="mm-link" aria-current="page">Contact</a>
+  <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
 </div>
 
 <div class="page-hero">
