@@ -198,6 +198,10 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   .program-row p,.program-row .prog-tag{grid-column:auto;grid-row:auto;justify-self:start;}
   .vol-split{grid-template-columns:1fr;gap:28px;}
 }
+/* Universal header: page links only, same order on every page */
+.nav-links a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;}
+.nav-links a.nav-cta[aria-current="page"]{background:var(--red)!important;box-shadow:inset 0 -2px 0 #fff;}
+#mobile-menu a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:6px;}
 </style>
 <link rel="stylesheet" href="/assets/site.css"/>
 <script src="/assets/site.js"></script>
@@ -206,19 +210,16 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 
 <!-- NAV -->
 <nav id="nav">
-  <a class="nav-logo" href="#hero">
+  <a class="nav-logo" href="/" aria-label="CREATE Foundation home">
     <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
   </a>
   <ul class="nav-links">
-    <li><a href="#announcements">News</a></li>
-    <li><a href="#programs">Programs</a></li>
+    <li><a href="/" aria-current="page">Home</a></li>
     <li><a href="/usopen">U.S. Open</a></li>
     <li><a href="/usopen-documents">Documents</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="#volunteers">Volunteer</a></li>
-    <li><a href="#resources">Resources</a></li>
-    <li><a href="#sponsors">Sponsors</a></li>
-    <li><a id="nav-donate-link" href="/donate" class="nav-cta">Donate</a></li>
+    <li><a href="/board">Board</a></li>
+    <li><a href="/contact">Contact</a></li>
+    <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
@@ -226,15 +227,12 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 <!-- MOBILE MENU -->
 <div id="mobile-menu">
   <button id="close-menu" aria-label="Close menu">×</button>
-  <a href="#announcements" class="mm-link">News</a>
-  <a href="#programs" class="mm-link">Programs</a>
+  <a href="/" class="mm-link" aria-current="page">Home</a>
   <a href="/usopen" class="mm-link">U.S. Open</a>
   <a href="/usopen-documents" class="mm-link">Documents</a>
-  <a href="#about" class="mm-link">About</a>
-  <a href="#volunteers" class="mm-link">Volunteer</a>
-  <a href="#resources" class="mm-link">Resources</a>
-  <a href="#sponsors" class="mm-link">Sponsors</a>
-  <a id="mm-donate-link" href="/donate" class="mm-cta">Donate →</a>
+  <a href="/board" class="mm-link">Board</a>
+  <a href="/contact" class="mm-link">Contact</a>
+  <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
 </div>
 
 <!-- HERO -->

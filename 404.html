@@ -46,19 +46,26 @@ footer a{color:rgba(255,255,255,.55);text-decoration:none;margin-right:18px;}
 .nf li a{display:flex;justify-content:space-between;padding:14px 0;color:#fff;text-decoration:none;font-size:16px;}
 .nf li a:hover{color:var(--red);}
 @media(max-width:900px){.nf{grid-template-columns:1fr;}.nf-img{min-height:220px;}.nf-body{padding:40px 24px 56px;}}
+/* Universal header: page links only, same order on every page */
+.nav-links a[aria-current="page"]{background:rgba(255,255,255,.12);color:#fff;}
+.nav-links a.nav-cta[aria-current="page"]{background:var(--red)!important;box-shadow:inset 0 -2px 0 #fff;}
+#mobile-menu a[aria-current="page"]{opacity:1;text-decoration:underline;text-underline-offset:6px;}
 </style>
 <link rel="stylesheet" href="/assets/site.css"/>
 <script src="/assets/site.js"></script>
 </head>
 <body>
 <nav id="nav" class="solid">
-  <a class="nav-logo" href="/"><img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/></a>
+  <a class="nav-logo" href="/" aria-label="CREATE Foundation home">
+    <img class="logo-img" src="/create-logo.png" alt="CREATE Foundation" width="145" height="26"/>
+  </a>
   <ul class="nav-links">
-    <li><a href="/#programs">Programs</a></li>
+    <li><a href="/">Home</a></li>
     <li><a href="/usopen">U.S. Open</a></li>
     <li><a href="/usopen-documents">Documents</a></li>
+    <li><a href="/board">Board</a></li>
     <li><a href="/contact">Contact</a></li>
-    <li><a href="/donate" class="nav-cta">Donate</a></li>
+    <li><a href="/donate" id="nav-donate-link" class="nav-cta">Donate</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </nav>
@@ -67,8 +74,9 @@ footer a{color:rgba(255,255,255,.55);text-decoration:none;margin-right:18px;}
   <a href="/" class="mm-link">Home</a>
   <a href="/usopen" class="mm-link">U.S. Open</a>
   <a href="/usopen-documents" class="mm-link">Documents</a>
+  <a href="/board" class="mm-link">Board</a>
   <a href="/contact" class="mm-link">Contact</a>
-  <a href="/donate" class="mm-cta">Donate →</a>
+  <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
 </div>
 <main class="nf">
   <div class="nf-img" role="img" aria-label="VEX robots loaded with tennis balls on the field during a CREATE robotics match"></div>
