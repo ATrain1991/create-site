@@ -48,7 +48,8 @@ body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 #close-menu{position:absolute;top:20px;right:28px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
 
 /* HERO */
-#hero{height:72vh;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:80px;background:#000;position:relative;overflow:hidden;}
+#hero{min-height:max(520px,72vh);display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(var(--nav-h) + 38px + 32px);padding-bottom:80px;background:#000;position:relative;overflow:hidden;}
+@media(max-width:900px){#hero{padding-top:calc(var(--nav-h) + 32px);}}
 .hero-bg{position:absolute;inset:0;background-image:url('/images/2411b_d0359.JPG');background-size:cover;background-position:center 40%;opacity:.45;}
 .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 20%,rgba(0,0,0,.9) 100%);}
 .hero-content{position:relative;z-index:2;text-align:center;padding:0 20px;}
@@ -64,10 +65,10 @@ body{font-family:var(--ui);background:#000;color:#fff;overflow-x:hidden;}
 
 /* META STRIP */
 .meta-strip{background:#111;border-bottom:1px solid #1e1e1e;display:flex;justify-content:center;gap:0;flex-wrap:wrap;}
-.meta-item{padding:20px 40px;display:flex;flex-direction:column;align-items:center;gap:4px;border-right:1px solid #1e1e1e;flex:1;min-width:160px;}
+.meta-item{padding:20px 40px;display:flex;flex-direction:column;align-items:center;gap:4px;border-right:1px solid #1e1e1e;flex:1;min-width:min(160px,100%);}
 .meta-item:last-child{border-right:none;}
 .meta-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.3);}
-.meta-value{font-size:15px;font-weight:500;color:#fff;text-align:center;}
+.meta-value{font-size:15px;font-weight:500;color:#fff;text-align:center;overflow-wrap:anywhere;}
 
 /* SECTIONS */
 section{position:relative;width:100%;overflow:hidden;}
@@ -76,19 +77,20 @@ section{position:relative;width:100%;overflow:hidden;}
 .section-title{font-size:clamp(26px,4.5vw,48px);font-weight:600;letter-spacing:-0.5px;text-align:center;margin-bottom:56px;line-height:1.1;}
 
 /* DIVISIONS */
-.divisions-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:1100px;margin:0 auto;}
+.divisions-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;max-width:900px;margin:0 auto;}
+.divisions-grid>.division-card{flex:0 1 calc(50% - 7px);min-width:0;}
+@media(max-width:700px){.divisions-grid>.division-card{flex-basis:100%;}}
 .division-card{background:#111;border:1px solid #222;border-radius:16px;padding:36px 28px 28px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,background .2s;cursor:pointer;}
 .division-card:hover{background:#161616;border-color:#444;}
 .division-card.open{background:#161616;border-color:#444;}
 .div-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
 .div-header-left{display:flex;flex-direction:column;gap:6px;}
-.div-chevron{font-size:18px;color:rgba(255,255,255,.3);transition:transform .3s,color .2s;flex-shrink:0;margin-top:2px;}
-.division-card.open .div-chevron{transform:rotate(180deg);color:var(--red);}
 .div-level{font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--red);}
 .division-card h3{font-size:20px;font-weight:600;letter-spacing:-0.2px;}
 .div-game{font-size:13px;color:rgba(255,255,255,.45);font-style:italic;margin-top:-4px;}
 .div-meta{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
-.div-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;}
+.div-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;}
+.div-row span:last-child{text-align:right;min-width:0;}
 .div-row span:first-child{color:rgba(255,255,255,.45);}
 .div-row span:last-child{color:#fff;font-weight:500;}
 .div-fee{font-size:22px;font-weight:600;color:#fff;margin-top:8px;}
@@ -219,6 +221,11 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 @media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
 .anchor-alias{display:block;height:0;}
 #mobile-menu .mm-divider{width:56px;border:none;border-top:1px solid rgba(255,255,255,.25);margin:18px auto 6px;}
+.div-toggle{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:6px 0 0;font:inherit;font-size:12px;letter-spacing:.3px;color:rgba(255,255,255,.45);cursor:pointer;}
+.division-card:hover .div-toggle,.div-toggle:focus-visible{color:rgba(255,255,255,.8);}
+.div-toggle:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:3px;border-radius:4px;}
+.div-toggle-chev{display:inline-block;font-size:14px;line-height:1;transition:transform .25s;position:relative;top:-2px;}
+.division-card.open .div-toggle-chev{transform:rotate(180deg);top:2px;}
 </style>
 <link rel="stylesheet" href="/assets/site.css"/>
 <script src="/assets/site.js"></script>
@@ -263,13 +270,12 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 <section id="hero">
   <div class="hero-bg"></div>
   <div class="hero-content">
-    <p class="hero-eyebrow" id="hero-eyebrow">March 15–24, 2027 · Council Bluffs, IA</p>
     <h1 id="hero-title">U.S. Open Robotics<br>Event</h1>
-    <p id="hero-sub">Four tournaments. Thousands of students. One event week.</p>
+    <p id="hero-sub">Four tournaments. Thousands of students. Two weeks of excitement.</p>
     <div class="btn-row">
-      <a href="#tournaments" class="btn btn-primary">View Tournaments</a>
+      <a href="#tournaments" class="btn btn-primary">Tournaments</a>
       <a href="/usopen-documents" class="btn btn-ghost">Documents &amp; Results</a>
-      <a id="webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden>Watch the Live Webcast</a>
+      <a id="webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden>Webcast</a>
     </div>
   </div>
 </section>
@@ -284,7 +290,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- DIVISIONS -->
 <section id="divisions" class="sec-pad" style="background:#0a0a0a;">
-  <p class="section-eyebrow">Competition</p>
   <span id="tournaments" class="anchor-alias" aria-hidden="true"></span>
   <h2 class="section-title">Tournaments</h2>
   <div class="divisions-grid">
@@ -292,40 +297,9 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <div class="division-card" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
-          <span class="div-level">Middle School</span>
-          <h3>RECF Achieve Middle School</h3>
-          <p class="div-game" id="ms-game">"Pinnacle"</p>
-        </div>
-        <span class="div-chevron">⌄</span>
-      </div>
-      <div class="div-meta">
-        <div class="div-row"><span>Grades</span><span id="ms-grades">6th – 9th</span></div>
-        <div class="div-row"><span>Dates</span><span id="ms-dates">March 19–21</span></div>
-      </div>
-      <div>
-        <div class="div-fee-label">Registration Fee</div>
-        <div class="div-fee" id="ms-fee">$800</div>
-      </div>
-      <div class="div-expand">
-        <div class="div-expand-inner">
-          <p class="div-details-text" id="ms-details">Middle school teams compete in the same "Pinnacle" game as high school in a tournament tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.</p>
-          <div class="div-btn-row">
-            <a id="ms-reg-link" href="https://recfevents.org/Events/Details/707" target="_blank" rel="noopener" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
-            <a id="ms-sched-link" href="#" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-          </div>
-          <div class="div-btn-row div-docs" id="ms-docs" onclick="event.stopPropagation()"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="division-card" onclick="toggleDiv(this)">
-      <div class="div-header">
-        <div class="div-header-left">
-          <span class="div-level">High School</span>
           <h3>RECF Achieve High School</h3>
           <p class="div-game" id="hs-game">"Pinnacle"</p>
         </div>
-        <span class="div-chevron">⌄</span>
       </div>
       <div class="div-meta">
         <div class="div-row"><span>Grades</span><span id="hs-grades">9th – 12th</span></div>
@@ -335,7 +309,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
         <div class="div-fee-label">Registration Fee</div>
         <div class="div-fee" id="hs-fee">$800</div>
       </div>
-      <div class="div-expand">
+      <div class="div-expand" id="hs-expand">
         <div class="div-expand-inner">
           <p class="div-details-text" id="hs-details">Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Pinnacle" game. Registration fee covers the full multi-day event including all matches and awards ceremony.</p>
           <div class="div-btn-row">
@@ -345,16 +319,43 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row div-docs" id="hs-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="hs-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
     <div class="division-card" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
-          <span class="div-level">Middle School</span>
+          <h3>RECF Achieve Middle School</h3>
+          <p class="div-game" id="ms-game">"Pinnacle"</p>
+        </div>
+      </div>
+      <div class="div-meta">
+        <div class="div-row"><span>Grades</span><span id="ms-grades">6th – 9th</span></div>
+        <div class="div-row"><span>Dates</span><span id="ms-dates">March 19–21</span></div>
+      </div>
+      <div>
+        <div class="div-fee-label">Registration Fee</div>
+        <div class="div-fee" id="ms-fee">$800</div>
+      </div>
+      <div class="div-expand" id="ms-expand">
+        <div class="div-expand-inner">
+          <p class="div-details-text" id="ms-details">Middle school teams compete in the same "Pinnacle" game as high school in a tournament tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.</p>
+          <div class="div-btn-row">
+            <a id="ms-reg-link" href="https://recfevents.org/Events/Details/707" target="_blank" rel="noopener" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
+            <a id="ms-sched-link" href="#" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
+          </div>
+          <div class="div-btn-row div-docs" id="ms-docs" onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="ms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
+    </div>
+
+    <div class="division-card" onclick="toggleDiv(this)">
+      <div class="div-header">
+        <div class="div-header-left">
           <h3>RECF Engage Middle School</h3>
           <p class="div-game" id="iqms-game">"Tier Takeover"</p>
         </div>
-        <span class="div-chevron">⌄</span>
       </div>
       <div class="div-meta">
         <div class="div-row"><span>Grades</span><span id="iqms-grades">6th – 8th</span></div>
@@ -364,7 +365,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
         <div class="div-fee-label">Registration Fee</div>
         <div class="div-fee" id="iqms-fee">$700</div>
       </div>
-      <div class="div-expand">
+      <div class="div-expand" id="iqms-expand">
         <div class="div-expand-inner">
           <p class="div-details-text" id="iqms-details">An introductory robotics program focused on cooperative play and teamwork. The "Tier Takeover" game emphasizes collaboration and creative problem solving for middle school students.</p>
           <div class="div-btn-row">
@@ -374,16 +375,15 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row div-docs" id="iqms-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
     <div class="division-card" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
-          <span class="div-level">Elementary</span>
           <h3>RECF Engage Elementary</h3>
           <p class="div-game" id="iqel-game">"Tier Takeover"</p>
         </div>
-        <span class="div-chevron">⌄</span>
       </div>
       <div class="div-meta">
         <div class="div-row"><span>Grades</span><span id="iqel-grades">4th – 6th</span></div>
@@ -393,7 +393,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
         <div class="div-fee-label">Registration Fee</div>
         <div class="div-fee" id="iqel-fee">$700</div>
       </div>
-      <div class="div-expand">
+      <div class="div-expand" id="iqel-expand">
         <div class="div-expand-inner">
           <p class="div-details-text" id="iqel-details">The perfect on-ramp to competitive robotics for elementary students. Teams work together in the "Tier Takeover" game, building teamwork and a love of engineering from an early age.</p>
           <div class="div-btn-row">
@@ -403,6 +403,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row div-docs" id="iqel-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqel-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
   </div>
@@ -410,7 +411,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- VENUE -->
 <section id="venue" class="sec-pad" style="background:#0f0f0f;">
-  <p class="section-eyebrow">Location</p>
   <h2 class="section-title">Event Venue</h2>
   <div class="venue-split">
     <div class="venue-img">
@@ -430,7 +430,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- HOTEL & ATTRACTIONS -->
 <section id="hotels" class="sec-pad" style="background:#0a0a0a;">
-  <p class="section-eyebrow">Accommodations &amp; Attractions</p>
   <h2 class="section-title">Where to Stay &amp; What to Do</h2>
   <div style="max-width:700px;margin:0 auto;text-align:center;">
     <p style="font-size:16px;font-weight:300;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:36px;">Unleash Council Bluffs has put together a dedicated page for U.S. Open attendees — hotel reservations, dining, local attractions, and more, all in one place.</p>
@@ -448,7 +447,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- PAST YEARS -->
 <section id="history" class="sec-pad" style="background:#0a0a0a;">
-  <p class="section-eyebrow">Event History</p>
   <h2 class="section-title">Past U.S. Opens</h2>
   <div class="history-grid" id="history-grid"></div>
   <p class="docs-cta">Code of conduct, event waiver, site policies, award information, nomination forms and every past year's results and schedules: <a href="/usopen-documents">U.S. Open documents &amp; results archive →</a></p>
@@ -456,7 +454,6 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- VOLUNTEERS -->
 <section id="volunteers" class="sec-pad" style="background:#080808;">
-  <p class="section-eyebrow">Get Involved</p>
   <h2 class="section-title">Volunteer at the U.S. Open</h2>
   <div class="vol-split">
     <img src="/images/CREATE2011671_000.jpg" alt="A CREATE volunteer in a team polo marks a scoresheet next to a match display screen" loading="lazy" width="700" height="466"/>
@@ -497,7 +494,7 @@ const DEFAULTS = {
 
   USOPEN_HERO_EYEBROW: 'March 15–24, {YEAR} · Council Bluffs, IA',
   USOPEN_HERO_TITLE: 'U.S. Open Robotics<br>Event',
-  USOPEN_HERO_SUB: 'Four tournaments. Thousands of students. One event week.',
+  USOPEN_HERO_SUB: 'Four tournaments. Thousands of students. Two weeks of excitement.',
   USOPEN_WEBCAST_URL: 'https://create-webcast.netlify.app/home',
 
   USOPEN_META_DATES: 'March 15–24, {YEAR}',
@@ -668,7 +665,7 @@ function applyConfig(cfg) {
   ));
 
   // Hero
-  document.getElementById('hero-eyebrow').textContent = cfg.USOPEN_HERO_EYEBROW;
+  // Hero eyebrow removed (Alex 2026-12-04); USOPEN_HERO_EYEBROW in the Doc is no longer shown.
   document.getElementById('hero-title').innerHTML     = cfg.USOPEN_HERO_TITLE;
   document.getElementById('hero-sub').textContent     = cfg.USOPEN_HERO_SUB;
   // Webcast button only appears while the event is running (USOPEN_META_DATES window).
@@ -835,7 +832,12 @@ function buildHistory(cfg) {
 
 // Division expand/collapse
 function toggleDiv(card) {
-  card.classList.toggle('open');
+  const open = card.classList.toggle('open');
+  const btn = card.querySelector('.div-toggle');
+  if (btn) {
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const t = btn.querySelector('.div-toggle-text'); if (t) t.textContent = open ? 'Less info' : 'More info';
+  }
 }
 
 // NAV scroll
