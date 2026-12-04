@@ -225,6 +225,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 #mobile-menu .mm-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin:18px 0 2px;}
 #mobile-menu a.mm-sub{font-size:18px;opacity:.7;padding:6px 24px;}
 @media(max-width:900px){.subnav{display:none;}html.has-subnav{scroll-padding-top:var(--nav-h);}}
+#mobile-menu .mm-divider{width:56px;border:none;border-top:1px solid rgba(255,255,255,.25);margin:18px auto 6px;}
 </style>
 <link rel="stylesheet" href="/assets/site.css"/>
 <script src="/assets/site.js"></script>
@@ -246,7 +247,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <li><a href="/about">About</a></li>
   </ul>
   <button id="hamburger" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false"><span></span><span></span><span></span></button>
-  <div class="subnav" aria-label="On this page"><span class="subnav-label">On this page</span><a href="#announcements" data-sec="announcements">News</a><a href="#mission" data-sec="mission">Mission</a><a href="#events" data-sec="events">Events</a><a href="#volunteers" data-sec="volunteers">Volunteer</a><a href="#resources" data-sec="resources">Resources</a><a href="#sponsors" data-sec="sponsors">Sponsors</a></div>
+  <div class="subnav" role="navigation" aria-label="On this page"><a href="#announcements" data-sec="announcements">News</a><a href="#mission" data-sec="mission">Mission</a><a href="#events" data-sec="events">Events</a><a href="#volunteers" data-sec="volunteers">Volunteer</a><a href="#resources" data-sec="resources">Resources</a><a href="#sponsors" data-sec="sponsors">Sponsors</a></div>
 </nav>
 
 <!-- MOBILE MENU -->
@@ -259,7 +260,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
   <a href="/contact" class="mm-link">Contact</a>
   <a href="/donate" id="mm-donate-link" class="mm-cta">Donate</a>
   <a href="/about" class="mm-link">About</a>
-  <p class="mm-label">On this page</p>
+  <hr class="mm-divider" aria-hidden="true"/>
   <a href="#announcements" class="mm-link mm-sub" data-sec="announcements">News</a>
   <a href="#mission" class="mm-link mm-sub" data-sec="mission">Mission</a>
   <a href="#events" class="mm-link mm-sub" data-sec="events">Events</a>
@@ -442,7 +443,7 @@ const DEFAULTS = {
   LEGAL_URL:'/legal',
   BOARD_URL:'/board',
   DONATE_URL:'/donate',
-  RESOURCE_1_LABEL:'{YEAR} Tournament Registration Form', RESOURCE_1_TYPE:'FORM', RESOURCE_1_URL:'https://drive.google.com/file/d/REPLACE_WITH_YOUR_FILE_ID/view',
+  RESOURCE_1_LABEL:'{YEAR} Event Registration Form', RESOURCE_1_TYPE:'FORM', RESOURCE_1_URL:'https://drive.google.com/file/d/REPLACE_WITH_YOUR_FILE_ID/view',
   RESOURCE_2_LABEL:'{YEAR} Volunteer Handbook',           RESOURCE_2_TYPE:'PDF',  RESOURCE_2_URL:'https://drive.google.com/file/d/REPLACE_WITH_YOUR_FILE_ID/view',
 };
 
