@@ -575,24 +575,49 @@ function isQualifyingDocLabel(label) {
 function docLink(label, url) {
   return `<a class="div-sched-btn" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escText(label)} →</a>`;
 }
-// Shared USOPEN_DOC_* items render on every card. A qualifying-criteria
-// label uses that division's USOPEN_<DIV>_QUAL_URL (config, else DEFAULTS)
-// instead of the shared USOPEN_DOC_*_URL, and only once per card.
+// Per-tournament direct documents. A Doc field wins (USOPEN_<DIV>_AWARDS_URL,
+// USOPEN_MENTOR_NOM_URL, USOPEN_TEACHER_NOM_URL, USOPEN_POLICIES_URL); otherwise the
+// same /documents/ PDFs the documents page links to. Index pages are never used.
+const DIRECT_DOCS = {
+  awards: { hs: '/documents/USOAwards-VRCHighSchool.pdf', ms: '/documents/USOAwards-VRCMiddleSchool.pdf',
+            iqms: '/documents/USOAwards-VEXIQ-MiddleSchool.pdf', iqel: '/documents/USOAwards-VEXIQ-Elementary.pdf' },
+  mentorNom: '/documents/USOMentoroftheYear-NominationForm-3.pdf',
+  teacherNom: '/documents/USOTeacheroftheYear-NominationForm-2.pdf',
+  policies: '/documents/USOPoliciesandGuidelines.pdf'
+};
+// True for pages that only list documents (not a document itself).
+function isIndexUrl(url) {
+  const u = String(url || '').trim();
+  return /^\/?(usopen(-documents)?(\.html)?)?([#?].*)?$/i.test(u.replace(/^https?:\/\/(www\.)?create-found\.org/i, ''))
+    || /drive\.google\.com\/(drive\/)?folders\//i.test(u);
+}
+function directOrEmpty(url) { return isRealDocUrl(url) && !isIndexUrl(url) ? url : ''; }
+// Shared USOPEN_DOC_* items render on every card, each pointing at the specific
+// document for that tournament. Qualifying criteria use USOPEN_<DIV>_QUAL_URL;
+// awards use the tournament's awards PDF; the nomination entry becomes separate
+// Mentor and Teacher nomination links. Anything without a direct URL is left out.
 function renderEventDocLinks(cfg, pfx) {
   const links = [];
-  const qualUrl = cfg[`USOPEN_${String(pfx || '').toUpperCase()}_QUAL_URL`] || '';
+  const P = String(pfx || '').toUpperCase(), lp = String(pfx || '').toLowerCase();
+  const qualUrl = cfg[`USOPEN_${P}_QUAL_URL`] || '';
   let d = 1;
-  let qualSeen = false;
+  const seen = new Set();
+  const add = (label, url) => { url = directOrEmpty(url); if (url && !seen.has(label)) { seen.add(label); links.push(docLink(label, url)); } };
   while (cfg[`USOPEN_DOC_${d}_LABEL`]) {
     const label = cfg[`USOPEN_DOC_${d}_LABEL`];
-    let url = cfg[`USOPEN_DOC_${d}_URL`] || '';
-    if (isQualifyingDocLabel(label)) {
-      if (qualSeen) { d++; continue; }
-      qualSeen = true;
-      url = qualUrl;
-    }
-    if (!isScheduleDocLabel(label) && isRealDocUrl(url)) links.push(docLink(label, url));
+    const url = cfg[`USOPEN_DOC_${d}_URL`] || '';
     d++;
+    if (isScheduleDocLabel(label)) continue;
+    if (isQualifyingDocLabel(label)) { add('Qualifying Criteria', qualUrl); continue; }
+    if (/award/i.test(label)) { add(label, cfg[`USOPEN_${P}_AWARDS_URL`] || (!isIndexUrl(url) && url) || DIRECT_DOCS.awards[lp]); continue; }
+    if (/nominat/i.test(label)) {
+      const combined = directOrEmpty(url);
+      add('Mentor Nomination', cfg.USOPEN_MENTOR_NOM_URL || DIRECT_DOCS.mentorNom || combined);
+      add('Teacher Nomination', cfg.USOPEN_TEACHER_NOM_URL || DIRECT_DOCS.teacherNom || combined);
+      continue;
+    }
+    if (/polic|guideline/i.test(label)) { add(label, cfg.USOPEN_POLICIES_URL || (!isIndexUrl(url) && url) || DIRECT_DOCS.policies); continue; }
+    add(label, url);
   }
   return links.join('');
 }
