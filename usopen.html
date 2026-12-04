@@ -297,7 +297,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row">
             <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-            <a id="hs-vol-link" href="#vol-card-hs" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
+            <a id="hs-vol-link" href="https://signup.com/go/YGXGJXP" target="_blank" rel="noopener" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
           </div>
           <div class="div-btn-row div-docs" id="hs-docs" onclick="event.stopPropagation()"></div>
         </div>
@@ -326,7 +326,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row">
             <a id="ms-reg-link" href="https://recfevents.org/Events/Details/707" target="_blank" rel="noopener" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="ms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-            <a id="ms-vol-link" href="#vol-card-ms" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
+            <a id="ms-vol-link" href="https://signup.com/go/QMmpVOm" target="_blank" rel="noopener" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
           </div>
           <div class="div-btn-row div-docs" id="ms-docs" onclick="event.stopPropagation()"></div>
         </div>
@@ -355,7 +355,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row">
             <a id="iqms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="iqms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-            <a id="iqms-vol-link" href="#vol-card-engage" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
+            <a id="iqms-vol-link" href="https://signup.com/go/gTkXpfJ" target="_blank" rel="noopener" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
           </div>
           <div class="div-btn-row div-docs" id="iqms-docs" onclick="event.stopPropagation()"></div>
         </div>
@@ -384,7 +384,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
           <div class="div-btn-row">
             <a id="iqel-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
             <a id="iqel-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-            <a id="iqel-vol-link" href="#vol-card-engage" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
+            <a id="iqel-vol-link" href="https://signup.com/go/gTkXpfJ" target="_blank" rel="noopener" class="div-sched-btn" onclick="event.stopPropagation()">Volunteer →</a>
           </div>
           <div class="div-btn-row div-docs" id="iqel-docs" onclick="event.stopPropagation()"></div>
         </div>
@@ -765,6 +765,12 @@ function applyConfig(cfg) {
   document.getElementById('vol-hs-link').href = cfg.USOPEN_VOL_HS_URL;
   document.getElementById('vol-ms-link').href = cfg.USOPEN_VOL_MS_URL;
   document.getElementById('vol-iq-link').href = cfg.USOPEN_VOL_IQ_URL;
+  // Tournament-card Volunteer buttons go straight to that tournament's sign-up (Susan 2026-12-04)
+  [['hs-vol-link', cfg.USOPEN_VOL_HS_URL], ['ms-vol-link', cfg.USOPEN_VOL_MS_URL],
+   ['iqms-vol-link', cfg.USOPEN_VOL_IQ_URL], ['iqel-vol-link', cfg.USOPEN_VOL_IQ_URL]].forEach(([id, url]) => {
+    const el = document.getElementById(id);
+    if (el && /^https?:\/\//i.test(url || '')) { el.href = url; el.target = '_blank'; el.rel = 'noopener'; }
+  });
 
   // Footer
   document.getElementById('footer-year').textContent = year;
