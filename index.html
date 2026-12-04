@@ -95,6 +95,26 @@ section{position:relative;width:100%;overflow:hidden;}
 .program-card p{font-size:14px;font-weight:300;color:rgba(255,255,255,.58);line-height:1.65;flex:1;}
 .prog-tag{display:inline-block;font-size:11px;color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.13);padding:4px 12px;border-radius:20px;letter-spacing:.5px;align-self:flex-start;}
 
+/* EVENTS: event -> tournament -> divisions */
+.anchor-alias{position:absolute;top:0;}
+.events-list{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
+.tournament-card{background:#111;border:1px solid #222;border-radius:16px;padding:36px 32px 32px;}
+.tournament-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px;}
+.tournament-head h3{font-size:28px;font-weight:600;letter-spacing:-0.3px;margin:8px 0 6px;}
+.tournament-head h3 a{color:#fff;text-decoration:none;}
+.tournament-head h3 a:hover{text-decoration:underline;}
+.tournament-meta{font-size:14px;font-weight:300;color:rgba(255,255,255,.58);}
+.tournament-link{padding:10px 24px;font-size:13px;}
+.divisions-label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:12px;}
+.divisions-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.event-division{background:#0a0a0a;border:1px solid #1e1e1e;border-radius:12px;padding:20px 22px;transition:border-color .2s;}
+.event-division:hover{border-color:#363636;}
+.event-division .program-card-main{gap:6px;}
+.event-division h4{font-size:17px;font-weight:600;}
+.division-facts{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.5);}
+.event-division .program-docs{margin-top:12px;}
+@media(max-width:700px){.divisions-list{grid-template-columns:1fr;}.tournament-card{padding:28px 20px 22px;}.tournament-head h3{font-size:24px;}}
+
 /* BANNER */
 .img-banner{width:100%;height:60vh;min-height:340px;max-height:560px;position:relative;overflow:hidden;}
 .img-banner img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -229,9 +249,9 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
   <div class="hero-bg"></div>
   <div class="hero-content">
     <h1 id="hero-title">Inspiring<br>Tomorrow's Engineers</h1>
-    <p id="hero-sub">Competitive robotics that builds technical skills, teamwork, and leadership in students from middle school through high school.</p>
+    <p id="hero-sub">Competitive robotics that builds technical skills, teamwork, and leadership in students from elementary school through high school.</p>
     <div class="btn-row">
-      <a href="#programs" class="btn btn-primary">Explore Programs</a>
+      <a href="#events" class="btn btn-primary">Explore Events</a>
       <a href="#announcements" class="btn btn-ghost"><span id="hero-season-btn">2026</span> Tournaments</a>
     </div>
   </div>
@@ -264,7 +284,7 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
     <h2>Built Around a Single Mission</h2>
     <p>To inspire and prepare the youth of today to become the engineers and scientists of tomorrow — through competitive robotics that is compelling, accessible, and safe.</p>
     <p>Our competitions are sports-like head-to-head challenges that stretch students' technical knowledge while sharpening teamwork, communication, and leadership skills.</p>
-    <a href="#programs" class="btn btn-ghost" style="align-self:flex-start;border-radius:30px;">See Our Programs</a>
+    <a href="#events" class="btn btn-ghost" style="align-self:flex-start;border-radius:30px;">See Our Events</a>
   </div>
 </section>
 
@@ -282,13 +302,28 @@ footer{background:#000;border-top:1px solid #191919;padding:40px 40px 36px;displ
 </section>
 
 <!-- PROGRAMS -->
-<section id="programs" class="sec-pad" style="background:#0a0a0a;">
+<section id="events" class="sec-pad" style="background:#0a0a0a;">
+  <span id="programs" class="anchor-alias" aria-hidden="true"></span>
   <p class="section-eyebrow">Competitions</p>
-  <h2 class="section-title">Our Programs</h2>
-  <div class="programs-grid">
-    <a class="program-card" id="prog-hs" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">High School</span><h3>RECF Achieve High School</h3><p>VEX Robotics Competition for high school students. Game-based engineering challenges demanding design, build, and programming excellence.</p><span class="prog-tag">Grades 9–12</span></a>
-    <a class="program-card" id="prog-ms" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Middle School</span><h3>RECF Achieve Middle School</h3><p>VEX Robotics Competition adapted for middle schoolers. Builds foundational STEM skills through hands-on competitive robotics.</p><span class="prog-tag">Grades 6–8</span></a>
-    <a class="program-card" id="prog-engage" href="usopen.html" style="text-decoration:none;color:inherit;"><span class="prog-level">Elementary &amp; Middle</span><h3>RECF Engage</h3><p>An introductory robotics program focused on cooperative play and team dynamics — the perfect on-ramp to a lifelong love of engineering.</p><span class="prog-tag">Grades 4–8</span></a>
+  <h2 class="section-title">Events</h2>
+  <div class="events-list">
+    <article class="tournament-card">
+      <div class="tournament-head">
+        <div>
+          <span class="prog-level">Tournament</span>
+          <h3><a href="/usopen">U.S. Open Robotics Tournament</a></h3>
+          <p class="tournament-meta" id="evt-usopen-meta">March 15–24, 2027 · Iowa West Field House, Council Bluffs, IA</p>
+        </div>
+        <a class="btn btn-ghost tournament-link" href="/usopen">Tournament page →</a>
+      </div>
+      <p class="divisions-label">Divisions</p>
+      <div class="divisions-list">
+        <div class="event-division" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">High School</span><h4>RECF Achieve High School</h4><span class="division-facts"><span id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Middle School</span><h4>RECF Achieve Middle School</h4><span class="division-facts"><span id="evt-ms-grades">Grades 6–9</span><span id="evt-ms-dates">March 15–17</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Middle School</span><h4>RECF Engage Middle School</h4><span class="division-facts"><span id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-iqel" data-docs-ready="1"><a class="program-card-main" href="/usopen"><span class="prog-level">Elementary</span><h4>RECF Engage Elementary</h4><span class="division-facts"><span id="evt-iqel-grades">Grades 4–6</span><span id="evt-iqel-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -401,7 +436,7 @@ const EXPORT_URL = `https://docs.google.com/document/d/${DOC_ID}/export?format=t
 const DEFAULTS = {
   SEASON_YEAR:'2027',
   SITE_TAGLINE:"Inspiring Tomorrow's Engineers",
-  SITE_SUBHEADING:'Competitive robotics that builds technical skills, teamwork, and leadership in students from middle school through high school.',
+  SITE_SUBHEADING:'Competitive robotics that builds technical skills, teamwork, and leadership in students from elementary school through high school.',
   ANN_1_BADGE:'Live',   ANN_1_TITLE:'U.S. Open Webcast — Watch the competition live online', ANN_1_URL:'https://create-webcast.netlify.app/home',
   ANN_2_BADGE:'CREATE U.S. OPEN TOURNAMENT PAGE', ANN_2_TITLE:'{YEAR} RECF U.S. Open — RECF Achieve for High School and Middle School & RECF Engage for Middle School and Elementary', ANN_2_URL:'usopen.html',
   BANNER_TITLE:'The U.S. Open Robotics Tournament',
@@ -503,7 +538,7 @@ function mapLegacyUrl(url, label) {
     if (/polic|guideline/.test(lbl)) return '/usopen-documents#policies';
     if (/conduct|waiver/.test(lbl)) return '/usopen-documents#code-of-conduct';
     if (/result/.test(lbl)) return '/usopen-documents#results';
-    if (/createu\.s\.open|championship|^\/2026\.php|pegperfect|uso-program/.test(path)) return '/usopen';
+    if (/createu\.s\.open|champion|^\/2026\.php|pegperfect|uso-program/.test(path)) return '/usopen';
     return '/';
   }
   return url;
@@ -520,6 +555,7 @@ function parseConfig(text) {
     if (i < 1) return;
     const key = line.slice(0, i).trim().toUpperCase();
     const val = line.slice(i + 1).trim();
+    if (key === 'SITE_SUBHEADING' && /from middle school through high school\.?$/i.test(val) && /^competitive robotics that builds/i.test(val)) return; // superseded wording; fallback says elementary
     if (key && val) cfg[key] = val;
   });
   // Rewrite legacy create-found.org/*.php URLs (label-aware for shared doc links)
@@ -544,6 +580,15 @@ function applyConfig(cfg) {
   document.getElementById('ann-season').textContent = cfg.SEASON_YEAR;
   document.getElementById('footer-year').textContent = cfg.SEASON_YEAR;
   document.getElementById('banner-title').textContent = cfg.BANNER_TITLE;
+  // Events: U.S. Open tournament facts and division grades/dates come from the Doc.
+  const setText = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+  const gradeText = (v) => { const m = String(v || '').match(/(\d+)\D+(\d+)/); return m ? `Grades ${m[1]}–${m[2]}` : ''; };
+  const where = [cfg.USOPEN_META_VENUE, cfg.USOPEN_META_CITY].filter(Boolean).join(', ');
+  setText('evt-usopen-meta', [cfg.USOPEN_META_DATES, where].filter(Boolean).join(' · '));
+  ['hs', 'ms', 'iqms', 'iqel'].forEach(p => {
+    setText(`evt-${p}-grades`, gradeText(cfg[`USOPEN_${p.toUpperCase()}_GRADES`]));
+    setText(`evt-${p}-dates`, cfg[`USOPEN_${p.toUpperCase()}_DATES`]);
+  });
   document.getElementById('banner-sub').textContent   = cfg.BANNER_SUBTITLE;
   document.getElementById('banner-year').textContent  = cfg.SEASON_YEAR;
 

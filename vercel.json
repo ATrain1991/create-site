@@ -35,6 +35,56 @@
   ],
   "redirects": [
     {
+      "source": "/documents/2015CREATEU.S.OpenRoboticsChampionship.pdf",
+      "destination": "/documents/2015CREATEU.S.OpenRoboticsTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2017U.S.OpenRoboticsChampionshipAwardRecipients.pdf",
+      "destination": "/documents/2017U.S.OpenRoboticsTournamentAwardRecipients.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-CREATEJr.Tournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-CREATEJr.Tournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-OpenProgramTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-OpenProgramTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQElementarySchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-VEXIQElementarySchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VEXIQMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-VEXIQMiddleSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCHighSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-VRCHighSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/2019U.S.OpenRoboticsChampionshipAwardRecipients-VRCMiddleSchoolTournament.pdf",
+      "destination": "/documents/2019U.S.OpenRoboticsTournamentAwardRecipients-VRCMiddleSchoolTournament.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/NESt.Championship-QualifyingCriteria.pdf",
+      "destination": "/documents/NESt.Tournament-QualifyingCriteria.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/documents/U.S.OpenRoboticsChampionshipAwardRecipients2018.pdf",
+      "destination": "/documents/U.S.OpenRoboticsTournamentAwardRecipients2018.pdf",
+      "permanent": true
+    },
+    {
       "source": "/index.php",
       "destination": "/",
       "permanent": true
