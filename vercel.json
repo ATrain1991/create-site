@@ -31,6 +31,15 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/api/portal/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "redirects": [
