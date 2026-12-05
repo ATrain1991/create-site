@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Site admin | CREATE Foundation</title>
+<title>Website requests | CREATE Foundation</title>
 <meta name="robots" content="noindex, nofollow"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -11,63 +11,377 @@
 <meta name="theme-color" content="#000000"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--red:#e31937;--nav-h:56px;}
-body{font-family:'Barlow',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;}
-#nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
-.nav-links{display:flex;gap:4px;list-style:none;}
-.nav-links a{font-size:14px;color:rgba(255,255,255,.85);text-decoration:none;padding:8px 12px;white-space:nowrap;}
-.nav-links a:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-cta{background:var(--red)!important;color:#fff!important;}
-#hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;background:none;border:none;}
-#hamburger span{display:block;width:22px;height:1.5px;background:#fff;}
-#mobile-menu{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
-#mobile-menu.open{display:flex}
-#mobile-menu a{font-size:28px;color:#fff;text-decoration:none;padding:12px 24px;}
-#mobile-menu .mm-cta{font-size:22px;color:var(--red);margin-top:20px;}
-#close-menu{position:absolute;top:20px;right:28px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer;}
-.btn{display:inline-block;padding:13px 30px;text-decoration:none;border:none;cursor:pointer;}
-.btn-primary{background:var(--red);color:#fff}
-.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);}
-footer{border-top:1px solid #191919;padding:32px 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-size:13px;color:rgba(255,255,255,.4);}
-footer a{color:rgba(255,255,255,.55);text-decoration:none;margin-right:18px;}
-@media(max-width:900px){.nav-links{display:none;}#hamburger{display:flex;}}
-main{max-width:860px;margin:0 auto;padding:110px 24px 80px;}
-h1{font-size:44px;margin-bottom:8px;}
-h2{font-size:24px;margin:40px 0 12px;}
-p,li{font-size:15px;color:rgba(255,255,255,.72);line-height:1.65;}
-.status{padding:14px 16px;border-left:3px solid #555;background:#0e0e0e;margin:16px 0;font-size:15px;}
-.status.ok{border-color:#2fa84f;} .status.bad{border-color:var(--red);}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;}
-input{flex:1;min-width:240px;background:#111;border:1px solid #333;padding:11px 14px;color:#fff;font-size:14px;}
-button.btn{font-size:14px;}
-ul.issues{margin:8px 0 0 20px;}
-code{background:#151515;padding:1px 5px;font-size:13px;}
+:root{--red:#e31937;--nav-h:56px;--line:#1f1f1f;--muted:rgba(255,255,255,.62)}
+body{font-family:'Barlow',system-ui,sans-serif;background:#000;color:#fff;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#000;border-bottom:1px solid #1c1c1c}
+.logo{font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;text-decoration:none}
+.nav-right{display:flex;align-items:center;gap:6px}
+.linkbtn{background:none;border:none;color:rgba(255,255,255,.75);font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;text-decoration:none}
+.linkbtn:hover{color:#fff;background:rgba(255,255,255,.08)}
+main{max-width:880px;margin:0 auto;padding:calc(var(--nav-h) + 40px) 20px 80px}
+h1{font-family:'Barlow Condensed',sans-serif;font-size:46px;font-weight:700;letter-spacing:.5px;line-height:1.05}
+h2{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:600;letter-spacing:.5px;margin:0 0 14px}
+h3{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.lead{font-size:16px;color:var(--muted);line-height:1.6;margin:10px 0 26px;max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;font:inherit;font-size:15px;font-weight:600;text-decoration:none;border:none;cursor:pointer;min-height:46px}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:#c8142f}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}.btn-ghost:hover{border-color:#fff}
+.btn-go{background:#1f8f45;color:#fff}.btn-go:hover{background:#18763a}
+.btn:disabled{opacity:.55;cursor:wait}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.panel{background:#0b0b0b;border:1px solid var(--line);padding:24px;margin-bottom:26px}
+.panel.accent{border-top:3px solid var(--red)}
+label.f{display:block;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+label.f:first-of-type{margin-top:0}
+input[type=text],textarea{width:100%;background:#111;border:1px solid #333;padding:13px 14px;color:#fff;font:inherit;font-size:16px;border-radius:0}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--red)}
+.hint{font-size:13px;color:rgba(255,255,255,.45);margin-top:8px;line-height:1.5}
+.filepick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filepick input[type=file]{display:none}
+.files{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#121212;border:1px solid #222;padding:8px 12px;font-size:14px;word-break:break-all}
+.files li button{background:none;border:none;color:#ff8a9a;cursor:pointer;font:inherit;font-size:13px;flex-shrink:0}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.msg{padding:12px 14px;border-left:3px solid #555;background:#111;font-size:14px;margin-top:14px;line-height:1.5}
+.msg.ok{border-color:#2fa84f;background:#0b160e}.msg.bad{border-color:var(--red);background:#160a0c;color:#ffd5db}
+.empty{color:var(--muted);font-size:15px;padding:30px 0;text-align:center;border:1px dashed #2a2a2a}
+.req{border:1px solid var(--line);background:#0a0a0a;margin-bottom:12px}
+.req.attn{border-color:#3a2a10;box-shadow:inset 3px 0 0 #f0a020}
+.req-head{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;cursor:pointer;width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left}
+.req-head:hover{background:#101010}
+.req-title{font-size:17px;font-weight:600;line-height:1.3}
+.req-meta{font-size:13px;color:rgba(255,255,255,.45);margin-top:3px}
+.chev{color:rgba(255,255,255,.4);font-size:14px;transition:transform .15s;flex-shrink:0}
+.req.open .chev{transform:rotate(90deg)}
+.req-body{display:none;padding:0 18px 20px;border-top:1px solid var(--line)}
+.req.open .req-body{display:block}
+.chip{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.5px;padding:4px 10px;white-space:nowrap;border:1px solid;flex-shrink:0}
+.s-submitted{color:#cfd8e3;border-color:#4a5563}.s-working{color:#7cc4ff;border-color:#2b5f8a}
+.s-ready{color:#ffc65c;border-color:#8a6420;background:#1d1505}.s-needs_info{color:#ffc65c;border-color:#8a6420;background:#1d1505}
+.s-approved{color:#9fe3b4;border-color:#2c6b3f}.s-live{color:#fff;border-color:#1f8f45;background:#1f8f45}
+.s-problem{color:#ffb3bf;border-color:var(--red);background:#1c070b}
+.callout{margin-top:18px;padding:16px;background:#141006;border:1px solid #3a2a10}
+.callout.green{background:#08140c;border-color:#1d4a2b}.callout.red{background:#17080b;border-color:#5a1420}.callout.blue{background:#07111a;border-color:#1b3a55}
+.callout p{font-size:15px;line-height:1.55;color:rgba(255,255,255,.85)}
+.callout .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{margin-top:16px;padding:14px 16px;background:#0f0f0f;border-left:3px solid #7cc4ff;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.note b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#7cc4ff;margin-bottom:4px;font-weight:600}
+.desc{white-space:pre-wrap;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)}
+.att{list-style:none;display:flex;flex-direction:column;gap:6px}
+.att a{color:#fff;font-size:14px;word-break:break-all}
+.att span{color:rgba(255,255,255,.4);font-size:13px}
+.thread{list-style:none;border-left:1px solid #2a2a2a;margin-left:6px}
+.thread li{position:relative;padding:0 0 14px 18px;font-size:14px;line-height:1.5}
+.thread li::before{content:'';position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:#444}
+.thread li.by-susan::before{background:var(--red)}.thread li.by-assistant::before{background:#7cc4ff}
+.thread .who{font-weight:600}.thread .when{color:rgba(255,255,255,.4);font-size:12px;margin-left:6px}
+.thread .txt{white-space:pre-wrap;color:rgba(255,255,255,.78);margin-top:2px}
+.subform{margin-top:14px;display:none}.subform.show{display:block}
+details.help{margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
+details.help summary{cursor:pointer;color:var(--muted);font-size:14px}
+.legend{list-style:none;margin-top:14px;display:grid;gap:10px}
+.legend li{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+.status{padding:14px 16px;border-left:3px solid #555;background:#0e0e0e;margin:12px 0;font-size:14px}
+.status.ok{border-color:#2fa84f}.status.bad{border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.row input{flex:1;min-width:220px}
+ul.issues{margin:8px 0 0 20px;font-size:14px;color:var(--muted)}
+code{background:#151515;padding:1px 5px;font-size:13px}
+.p-small{font-size:14px;color:var(--muted);line-height:1.6}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161616;border:1px solid #333;padding:12px 18px;font-size:14px;z-index:2000;display:none;max-width:92vw}
+#toast.show{display:block}
+@media(max-width:600px){
+  h1{font-size:36px} main{padding-left:16px;padding-right:16px}
+  .panel{padding:18px} .req-head{padding:14px} .req-body{padding:0 14px 18px}
+  .req-head{flex-wrap:wrap} .chip{order:3}
+  .btn{width:100%} .toolbar .btn{width:auto}
+}
 </style>
-<script>window.CREATE={isHttpUrl:function(v){return /^https?:\/\/\S+$/i.test(String(v||'').trim());}};</script>
 </head>
 <body>
-<nav id="nav" class="solid" style="background:#000;border-bottom:1px solid #1c1c1c;"><a class="nav-logo" href="/"><span style="font-size:20px;font-weight:600;letter-spacing:4px;color:#fff;">CREATE</span></a></nav>
+<nav id="nav">
+  <a class="logo" href="/">CREATE</a>
+  <div class="nav-right">
+    <a class="linkbtn" href="/" target="_blank" rel="noopener">View site ↗</a>
+    <button class="linkbtn" id="logout" type="button">Sign out</button>
+  </div>
+</nav>
 <main>
-  <h1>Site config</h1>
-  <p>Admin tools that used to sit in a bar across the top of the public homepage. This page is not linked anywhere on the site and is hidden from search engines.</p>
+  <h1>Website requests</h1>
+  <p class="lead">Tell us what you’d like changed on the website. We make each change on a private preview copy first. When it looks right, you approve it and it goes live on create-found.org.</p>
 
-  <h2>Config Doc status</h2>
-  <div class="status" id="status">Checking…</div>
-  <ul class="issues" id="issues"></ul>
-  <div class="row">
-    <button class="btn btn-ghost" id="refresh">Refresh</button>
-    <a class="btn btn-primary" id="edit" href="https://docs.google.com/document/d/1wyqrgNmWsAuQvwmqUBDHZ1ZvgmkDLCXBBRU9XQSZxjc/edit" target="_blank" rel="noopener noreferrer">Edit config Doc</a>
+  <div class="toolbar">
+    <button class="btn btn-primary" id="new-btn" type="button">+ New request</button>
+    <button class="btn btn-ghost" id="reload" type="button">Refresh</button>
   </div>
 
-  <h2>Change doc</h2>
-  <p>The live site always reads the Doc whose ID is set in <code>api/config.js</code> (<code>DOC_ID</code>). Switching to another Doc is a code change and a deploy, so a visitor can never change it. To check another Doc before switching, paste its link here; it is only read, never saved.</p>
-  <div class="row">
-    <input id="doc-url" type="text" placeholder="https://docs.google.com/document/d/…"/>
-    <button class="btn btn-ghost" id="check">Check this Doc</button>
-  </div>
-  <div class="status" id="check-status" hidden></div>
+  <form class="panel accent" id="new-form" hidden>
+    <h2>New request</h2>
+    <label class="f" for="nr-title">Short title</label>
+    <input type="text" id="nr-title" maxlength="140" placeholder="e.g. Update the 2027 volunteer link"/>
+    <label class="f" for="nr-desc">What should change?</label>
+    <textarea id="nr-desc" maxlength="8000" placeholder="Which page, what it says now, and what it should say instead. Paste links if you have them."></textarea>
+    <label class="f">Files (optional)</label>
+    <div class="filepick" data-files="nr">
+      <label class="btn btn-ghost" for="nr-file">Attach files</label>
+      <input type="file" id="nr-file" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp,.heic,.heif,application/pdf,image/*"/>
+    </div>
+    <ul class="files" id="nr-list"></ul>
+    <p class="hint">PDF, Word (DOC/DOCX) or images. Up to 6 files, 4 MB each. Big photos are shrunk automatically.</p>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="nr-send" type="submit">Send request</button>
+      <button class="btn btn-ghost" id="nr-cancel" type="button">Cancel</button>
+    </div>
+    <div class="msg" id="nr-msg" hidden></div>
+  </form>
+
+  <div id="list"><div class="empty">Loading your requests…</div></div>
+
+  <details class="help">
+    <summary>What do the statuses mean?</summary>
+    <ul class="legend">
+      <li><span class="chip s-submitted">Submitted</span> We got it. Work starts shortly.</li>
+      <li><span class="chip s-working">Working on it</span> The change is being made on a preview copy.</li>
+      <li><span class="chip s-ready">Ready for review</span> Open the preview. Approve it, or tell us what to fix.</li>
+      <li><span class="chip s-needs_info">Needs info</span> We have a question for you. Please reply.</li>
+      <li><span class="chip s-approved">Approved</span> You approved it. It’s going live now.</li>
+      <li><span class="chip s-live">Live</span> The change is on create-found.org.</li>
+      <li><span class="chip s-problem">Problem</span> Something went wrong. Alex will follow up.</li>
+    </ul>
+  </details>
+
+  <details class="help" id="cfg-tools">
+    <summary>Google Doc check (for Alex)</summary>
+    <p class="p-small" style="margin-top:12px">The site reads dates and links from the “Create Site Config” Google Doc.</p>
+    <div class="status" id="status">Not checked yet.</div>
+    <ul class="issues" id="issues"></ul>
+    <div class="row">
+      <button class="btn btn-ghost" id="refresh" type="button">Check now</button>
+      <a class="btn btn-ghost" id="edit" href="https://docs.google.com/document/d/1wyqrgNmWsAuQvwmqUBDHZ1ZvgmkDLCXBBRU9XQSZxjc/edit" target="_blank" rel="noopener noreferrer">Edit config Doc</a>
+    </div>
+    <p class="p-small">To check another Doc before switching (read only, never saved):</p>
+    <div class="row">
+      <input id="doc-url" type="text" placeholder="https://docs.google.com/document/d/…"/>
+      <button class="btn btn-ghost" id="check" type="button">Check this Doc</button>
+    </div>
+    <div class="status" id="check-status" hidden></div>
+  </details>
 </main>
+<div id="toast" role="status"></div>
+<script>window.CREATE={isHttpUrl:function(v){return /^https?:\/\/\S+$/i.test(String(v||'').trim());}};</script>
 <script>
+// ---------------- Change-request portal ----------------
+(function () {
+  const MAX_BYTES = 4 * 1024 * 1024, MAX_FILES = 6;
+  const OK_EXT = ['pdf','doc','docx','png','jpg','jpeg','gif','webp','heic','heif'];
+  const ATTN = { ready: 0, needs_info: 0, problem: 1, submitted: 2, working: 2, approved: 2, live: 3 };
+  const state = { requests: [], open: new Set(), drafts: {}, files: {}, sub: {}, sig: '' };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (iso) => { try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT'; } catch (e) { return iso; } };
+  const size = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = ''; }, 4500); }
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const headers = Object.assign({ 'X-Portal': '1' }, opts.headers || {});
+    if (opts.json !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(opts.json); }
+    const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body, credentials: 'same-origin' });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) { location.reload(); throw new Error('Please sign in again.'); }
+    if (!r.ok) { const err = new Error(j.error || ('Something went wrong (' + r.status + ').')); err.data = j; throw err; }
+    return j;
+  }
+
+  // ---- files ----
+  function extOf(n) { const m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; }
+  async function shrinkImage(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    let scale = Math.min(1, 2800 / Math.max(img.width, img.height));
+    for (let q = 0.88; q >= 0.5; q -= 0.12) {
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', q));
+      if (blob && blob.size <= MAX_BYTES) return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      scale *= 0.8;
+    }
+    return file;
+  }
+  async function addFiles(key, fileList) {
+    const arr = state.files[key] = state.files[key] || [];
+    for (const f0 of Array.from(fileList)) {
+      if (arr.length >= MAX_FILES) { toast('Up to ' + MAX_FILES + ' files at a time.'); break; }
+      if (!OK_EXT.includes(extOf(f0.name))) { toast('“' + f0.name + '” isn’t a PDF, Word file or image.'); continue; }
+      let f = f0;
+      if (f.size > MAX_BYTES) { try { f = await shrinkImage(f0); } catch (e) {} }
+      if (f.size > MAX_BYTES) { toast('“' + f0.name + '” is over 4 MB. Please email it to Alex instead.'); continue; }
+      arr.push(f);
+    }
+    renderFileList(key);
+  }
+  function renderFileList(key) {
+    const ul = document.getElementById(key + '-list'); if (!ul) return;
+    const arr = state.files[key] || [];
+    ul.innerHTML = arr.map((f, i) => '<li><span>' + esc(f.name) + ' · ' + size(f.size) + '</span><button type="button" data-rm="' + key + '" data-i="' + i + '">Remove</button></li>').join('');
+  }
+  async function uploadAll(key, onProgress) {
+    const handles = [];
+    const arr = state.files[key] || [];
+    for (let i = 0; i < arr.length; i++) {
+      onProgress && onProgress(i + 1, arr.length);
+      const f = arr[i];
+      const j = await api('/api/portal/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f, headers: { 'Content-Type': f.type || 'application/octet-stream' } });
+      handles.push(j.handle);
+    }
+    return handles;
+  }
+
+  // ---- list rendering ----
+  function statusCallout(r) {
+    const k = r.id;
+    if (r.status === 'ready') {
+      return '<div class="callout"><p><b>Ready for you to check.</b> Open the preview and look it over. If it’s right, approve it and it goes live on create-found.org right away.</p>' +
+        '<div class="btns">' + (r.previewUrl ? '<a class="btn btn-ghost" href="' + esc(r.previewUrl) + '" target="_blank" rel="noopener">Open preview ↗</a>' : '') +
+        '<button class="btn btn-go" data-act="approve" data-id="' + k + '">Approve (go live)</button>' +
+        '<button class="btn btn-ghost" data-act="show-changes" data-id="' + k + '">Request changes</button></div>' +
+        subForm(k, 'changes', 'What still needs to change?', 'Send changes') + '</div>';
+    }
+    if (r.status === 'needs_info') {
+      return '<div class="callout"><p><b>We have a question for you.</b> See the note below and reply here.</p>' +
+        subForm(k, 'reply', 'Your answer', 'Send reply', true) + '</div>';
+    }
+    if (r.status === 'approved') return '<div class="callout green"><p><b>Approved' + (r.approval ? ' ' + esc(fmt(r.approval.approvedAt)) : '') + '.</b> It’s going live now. This usually takes a few minutes.</p></div>';
+    if (r.status === 'live') return '<div class="callout green"><p><b>Live on create-found.org' + (r.liveAt ? ' since ' + esc(fmt(r.liveAt)) : '') + '.</b></p><div class="btns"><a class="btn btn-ghost" href="https://create-found.org/" target="_blank" rel="noopener">View the site ↗</a></div></div>';
+    if (r.status === 'problem') return '<div class="callout red"><p><b>Something went wrong.</b> Nothing changed on the live site. Alex will follow up.</p></div>';
+    if (r.status === 'working') return '<div class="callout blue"><p><b>Working on it.</b> We’re making the change on a preview copy. You’ll be able to review it here.</p>' +
+      (r.previewUrl ? '<div class="btns"><a class="btn btn-ghost" href="' + esc(r.previewUrl) + '" target="_blank" rel="noopener">Open preview ↗</a></div>' : '') + '</div>';
+    return '<div class="callout blue"><p><b>Got it.</b> Work starts shortly.' + (r.notifyOk === false ? ' (The automatic alert didn’t go through, so please let Alex know about this one.)' : '') + '</p></div>';
+  }
+  function subForm(id, kind, label, btn, open) {
+    const key = kind + '-' + id;
+    return '<div class="subform' + (open || state.sub[key] ? ' show' : '') + '" id="sf-' + key + '">' +
+      '<label class="f" for="ta-' + key + '">' + esc(label) + '</label>' +
+      '<textarea id="ta-' + key + '" data-draft="' + key + '" maxlength="8000">' + esc(state.drafts[key] || '') + '</textarea>' +
+      '<div class="filepick" style="margin-top:10px"><label class="btn btn-ghost" for="fi-' + key + '">Attach files</label>' +
+      '<input type="file" id="fi-' + key + '" data-fkey="' + key + '" multiple accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp,.heic,.heif,application/pdf,image/*"/></div>' +
+      '<ul class="files" id="' + key + '-list"></ul>' +
+      '<div class="form-actions"><button class="btn btn-primary" data-act="' + kind + '" data-id="' + id + '">' + esc(btn) + '</button></div></div>';
+  }
+  function whoLabel(h) { return h.by === 'susan' ? 'You' : h.by === 'assistant' ? 'Assistant' : 'Update'; }
+  function histText(h) {
+    const t = { new: 'Sent the request', changes: 'Asked for changes', reply: 'Replied', approve: 'Approved — go live' }[h.type];
+    let s = h.type === 'approve' ? t : (h.text || t || '');
+    if (h.files && h.files.length) s += (s ? '\n' : '') + '📎 ' + h.files.join(', ');
+    return s;
+  }
+  function card(r) {
+    const open = state.open.has(r.id);
+    const attn = r.status === 'ready' || r.status === 'needs_info';
+    let h = '<div class="req' + (open ? ' open' : '') + (attn ? ' attn' : '') + '" id="req-' + r.id + '">' +
+      '<button class="req-head" type="button" data-toggle="' + r.id + '" aria-expanded="' + open + '"><div><div class="req-title">' + esc(r.title) + '</div>' +
+      '<div class="req-meta">Sent ' + esc(fmt(r.createdAt)) + (r.updatedAt && r.updatedAt !== r.createdAt ? ' · updated ' + esc(fmt(r.updatedAt)) : '') + '</div></div>' +
+      '<span class="chip s-' + esc(r.status) + '">' + esc(r.statusLabel) + '</span><span class="chev">▶</span></button><div class="req-body">';
+    h += statusCallout(r);
+    if (r.note) h += '<div class="note"><b>Note from the assistant</b>' + esc(r.note) + '</div>';
+    if (r.previewUrl && !['ready', 'working', 'live'].includes(r.status)) h += '<p class="p-small" style="margin-top:12px">Preview: <a href="' + esc(r.previewUrl) + '" target="_blank" rel="noopener" style="color:#fff">' + esc(r.previewUrl) + '</a></p>';
+    h += '<h3>Request</h3><div class="desc">' + esc(r.description) + '</div>';
+    if (r.attachments && r.attachments.length) {
+      h += '<h3>Files</h3><ul class="att">' + r.attachments.map((a) => '<li><a href="' + esc(a.url) + '">' + esc(a.name) + '</a> <span>' + size(a.size) + '</span></li>').join('') + '</ul>';
+    }
+    if (r.history && r.history.length) {
+      h += '<h3>History</h3><ul class="thread">' + r.history.slice().reverse().map((x) =>
+        '<li class="by-' + esc(x.by) + '"><span class="who">' + esc(whoLabel(x)) + '</span><span class="when">' + esc(fmt(x.at)) + '</span><div class="txt">' + esc(histText(x)) + '</div></li>').join('') + '</ul>';
+    }
+    return h + '</div></div>';
+  }
+  function render() {
+    const list = $('list');
+    const rs = state.requests.slice().sort((a, b) => (ATTN[a.status] ?? 2) - (ATTN[b.status] ?? 2) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (!rs.length) { list.innerHTML = '<div class="empty">No requests yet. Tap “New request” to send your first one.</div>'; return; }
+    list.innerHTML = rs.map(card).join('');
+    Object.keys(state.files).forEach(renderFileList);
+  }
+  async function load(quiet) {
+    try {
+      const j = await api('/api/portal/requests');
+      const sig = JSON.stringify(j.requests);
+      if (sig === state.sig) return;
+      state.sig = sig; state.requests = j.requests;
+      if (quiet && document.activeElement && document.activeElement.closest && document.activeElement.closest('#list textarea')) return;
+      render();
+    } catch (e) { if (!quiet) $('list').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
+  }
+
+  // ---- events ----
+  $('new-btn').addEventListener('click', () => { const f = $('new-form'); f.hidden = !f.hidden; if (!f.hidden) $('nr-title').focus(); });
+  $('nr-cancel').addEventListener('click', () => { $('new-form').hidden = true; });
+  $('reload').addEventListener('click', () => { state.sig = ''; load(); });
+  $('nr-file').addEventListener('change', (e) => { addFiles('nr', e.target.files); e.target.value = ''; });
+  $('new-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('nr-send'), msg = $('nr-msg');
+    const title = $('nr-title').value.trim(), description = $('nr-desc').value.trim();
+    msg.hidden = true;
+    if (!title || !description) { msg.className = 'msg bad'; msg.textContent = 'Please add a title and describe the change.'; msg.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const handles = await uploadAll('nr', (i, n) => { btn.textContent = 'Uploading file ' + i + ' of ' + n + '…'; });
+      btn.textContent = 'Sending…';
+      const j = await api('/api/portal/requests', { method: 'POST', json: { title, description, attachments: handles } });
+      $('nr-title').value = ''; $('nr-desc').value = ''; state.files.nr = []; renderFileList('nr');
+      $('new-form').hidden = true;
+      state.open.add(j.request.id); state.sig = ''; await load();
+      toast(j.notified ? 'Request sent. You’ll see updates here.' : 'Request saved, but the automatic alert didn’t go through. Please let Alex know.');
+    } catch (err) { msg.className = 'msg bad'; msg.textContent = err.message; msg.hidden = false; }
+    btn.disabled = false; btn.textContent = 'Send request';
+  });
+
+  document.addEventListener('click', async (e) => {
+    const rm = e.target.closest('[data-rm]');
+    if (rm) { (state.files[rm.dataset.rm] || []).splice(+rm.dataset.i, 1); renderFileList(rm.dataset.rm); return; }
+    const tg = e.target.closest('[data-toggle]');
+    if (tg) { const id = tg.dataset.toggle; state.open.has(id) ? state.open.delete(id) : state.open.add(id);
+      const el = $('req-' + id); el.classList.toggle('open'); tg.setAttribute('aria-expanded', el.classList.contains('open')); return; }
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'show-changes') { const key = 'changes-' + id; state.sub[key] = !state.sub[key]; $('sf-' + key).classList.toggle('show', state.sub[key]); if (state.sub[key]) $('ta-' + key).focus(); return; }
+    if (act === 'approve') {
+      if (!confirm('Approve this change and put it live on create-found.org now?')) return;
+      b.disabled = true; b.textContent = 'Approving…';
+      try { await api('/api/portal/action', { method: 'POST', json: { requestId: id, type: 'approve' } }); toast('Approved! It’s going live now.'); }
+      catch (err) { toast(err.message); }
+      state.sig = ''; return load();
+    }
+    if (act === 'changes' || act === 'reply') {
+      const key = act + '-' + id, text = ($('ta-' + key).value || '').trim();
+      if (!text && !(state.files[key] || []).length) { toast('Please write a short message first.'); return; }
+      b.disabled = true;
+      try {
+        const handles = await uploadAll(key, (i, n) => { b.textContent = 'Uploading ' + i + ' of ' + n + '…'; });
+        b.textContent = 'Sending…';
+        const j = await api('/api/portal/action', { method: 'POST', json: { requestId: id, type: act, text, attachments: handles } });
+        delete state.drafts[key]; delete state.files[key]; delete state.sub[key];
+        toast(j.notified ? 'Sent. You’ll see updates here.' : 'Saved, but the automatic alert didn’t go through. Please let Alex know.');
+      } catch (err) { toast(err.message); b.disabled = false; b.textContent = act === 'reply' ? 'Send reply' : 'Send changes'; return; }
+      state.sig = ''; return load();
+    }
+  });
+  document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.draft; if (k) state.drafts[k] = e.target.value; });
+  document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.fkey; if (k) { addFiles(k, e.target.files); e.target.value = ''; } });
+  $('logout').addEventListener('click', async () => {
+    try { await fetch('/api/portal/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal': '1' }, body: JSON.stringify({ action: 'logout' }) }); } catch (e) {}
+    location.replace('/admin');
+  });
+  load();
+  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
+})();
+
+// ---------------- Google Doc check (moved from the old admin page) ----------------
 const KNOWN_REG = ['USOPEN_HS_REG_URL','USOPEN_MS_REG_URL','USOPEN_IQMS_REG_URL','USOPEN_IQEL_REG_URL'];
 function parse(text) {
   const cfg = {}, raw = [];
@@ -123,8 +437,7 @@ document.getElementById('check').addEventListener('click', async () => {
     out.textContent = 'Could not read that Doc from the browser (' + e.message + '). Make sure sharing is "Anyone with the link: Viewer".';
   }
 });
-try { localStorage.removeItem('create_config_url'); } catch (e) {}
-load();
+document.getElementById('cfg-tools').addEventListener('toggle', function(){ if (this.open) load(); }, { once: true });
 </script>
 </body>
 </html>
