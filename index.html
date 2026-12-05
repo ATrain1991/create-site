@@ -42,6 +42,8 @@ section{position:relative;width:100%;overflow:hidden;}
 .hero-content h1{font-size:clamp(36px,8vw,88px);font-weight:600;letter-spacing:-1px;line-height:1.05;margin-bottom:14px;}
 .hero-content p{font-size:clamp(14px,2vw,20px);font-weight:300;color:rgba(255,255,255,.8);margin-bottom:36px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.55;}
 .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+#hero .btn-row .btn{text-align:center;}
+@media(max-width:520px){#hero .btn-row{flex-direction:column;align-items:center;gap:10px;}#hero .btn-row .btn{width:min(260px,100%);padding:12px 24px;}}
 .btn{display:inline-block;padding:13px 36px;border-radius:30px;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:.3px;border:none;}
 .btn:hover{opacity:.88;transform:scale(1.01)}
 .btn-primary{background:var(--red);color:#fff}
@@ -284,7 +286,8 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
     <p id="hero-sub">Competitive robotics that builds technical skills, teamwork, and leadership in students from elementary school through high school.</p>
     <div class="btn-row">
       <a href="/usopen" class="btn btn-primary">U.S. Open</a>
-      <a id="hero-webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><span id="hero-live-dot" class="live-dot" hidden><span class="sr-only">Live</span></span>U.S. Open Webcast</a>
+      <a id="hero-webcast-btn" href="https://create-webcast.netlify.app/home" target="_blank" rel="noopener noreferrer" class="btn btn-ghost"><span id="hero-live-dot" class="live-dot" hidden><span class="sr-only">Live</span></span>Webcast</a>
+      <a id="hero-volunteer-btn" href="/usopen#volunteers" class="btn btn-ghost">Volunteer</a>
     </div>
   </div>
   <div class="scroll-hint" onclick="document.getElementById('announcements').scrollIntoView({behavior:'smooth'})">
@@ -621,7 +624,7 @@ function setHeroWebcast(cfg) {
   if (external) { btn.target = '_blank'; btn.rel = 'noopener noreferrer'; } else { btn.removeAttribute('target'); btn.removeAttribute('rel'); }
   const live = heroLiveNow(cfg.USOPEN_META_DATES);
   dot.hidden = !live;
-  btn.setAttribute('aria-label', live ? 'U.S. Open Webcast (live now)' : 'U.S. Open Webcast');
+  btn.setAttribute('aria-label', live ? 'Webcast (live now)' : 'Webcast');
 }
 
 function applyConfig(cfg) {
