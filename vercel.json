@@ -398,6 +398,11 @@
       "source": "/createopen.php",
       "destination": "/usopen",
       "permanent": true
+    },
+    {
+      "source": "/images/IMG_1650_000.JPG",
+      "destination": "/images/mission-event-floor-1360.jpg",
+      "permanent": true
     }
   ]
 }

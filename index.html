@@ -76,6 +76,7 @@ section{position:relative;width:100%;overflow:hidden;}
 .split.reverse>*{direction:ltr}
 .split-img{position:relative;overflow:hidden;min-height:480px;}
 .split-img img{width:100%;height:100%;object-fit:cover;display:block;}
+.split-img picture{display:contents;}
 .split-img::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.2);}
 .split-body{background:#111;display:flex;flex-direction:column;justify-content:center;padding:80px 64px;}
 .split-body .section-eyebrow{text-align:left;}
@@ -313,7 +314,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- MISSION -->
 <section id="mission" class="split">
-  <div class="split-img"><img src="/images/IMG_1650_000.JPG" alt="Students building robots at a CREATE competition"/></div>
+  <div class="split-img"><picture><source srcset="/images/mission-event-floor-1360.webp" type="image/webp"/><img src="/images/mission-event-floor-1360.jpg" width="1360" height="904" alt="Students building robots at a CREATE competition"/></picture></div>
   <div class="split-body">
     <p class="section-eyebrow">Our Purpose</p>
     <h2>Built Around a Single Mission</h2>
