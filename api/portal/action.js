@@ -2,7 +2,11 @@
 //   {requestId, type:"approve"}                         only when status is ready  -> approved (+ approval record)
 //   {requestId, type:"changes", text, attachments?}     only when status is ready  -> submitted
 //   {requestId, type:"reply",   text, attachments?}     only when status is needs_info -> submitted
-// Each one POSTs {type, requestId} to the assistant routine webhook.
+//   {requestId, type:"trash"}                           soft delete (keeps status; not allowed while "approved")
+//   {requestId, type:"restore"}                         undo trash (status exactly as before)
+//   {requestId, type:"purge"}                           delete forever (only when already in the trash; no webhook)
+// approve/changes/reply/trash/restore POST {type, requestId} to the assistant routine webhook.
+// Anything except restore/purge on a trashed request is rejected with 409.
 const P = require('../_lib/portal');
 
 module.exports = async function handler(req, res) {
@@ -13,14 +17,37 @@ module.exports = async function handler(req, res) {
     const id = String(body.requestId || '');
     const type = String(body.type || '');
     if (!P.validId(id)) return P.send(res, 400, { error: 'Unknown request.' });
-    if (!['approve', 'changes', 'reply'].includes(type)) return P.send(res, 400, { error: 'Unknown action.' });
+    if (!['approve', 'changes', 'reply', 'trash', 'restore', 'purge'].includes(type)) return P.send(res, 400, { error: 'Unknown action.' });
+
+    if (type === 'purge') {
+      const rec = await P.getRequest(id);
+      if (!rec) return P.send(res, 404, { error: 'Request not found.' });
+      if (!rec.trashed) return P.send(res, 409, { error: 'Only requests in the trash can be deleted forever.', request: P.publicRequest(rec) });
+      await P.deleteRequest(id);
+      return P.send(res, 200, { ok: true, purged: id });
+    }
+
     const text = String(body.text || '').trim().slice(0, 8000);
-    const files = type === 'approve' ? [] : P.verifyUploads(body.attachments || []);
-    if (type !== 'approve' && !text && !files.length) return P.send(res, 400, { error: 'Please write a short message first.' });
+    const needsText = type === 'changes' || type === 'reply';
+    const files = needsText ? P.verifyUploads(body.attachments || []) : [];
+    if (needsText && !text && !files.length) return P.send(res, 400, { error: 'Please write a short message first.' });
 
     let conflict = null;
     const updated = await P.updateRequest(id, (r) => {
       const at = P.now();
+      if (type === 'restore') {
+        if (!r.trashed) { conflict = 'This request isn’t in the trash.'; return false; }
+        r.trashed = false; r.trashedAt = null;
+        r.history.push({ at, by: 'susan', type: 'restore', text: 'Restored from the trash.' });
+        return r;
+      }
+      if (r.trashed) { conflict = 'This request is in the trash. Restore it first.'; return false; }
+      if (type === 'trash') {
+        if (r.status === 'approved') { conflict = 'This one was just approved and is going live, so it can’t be deleted right now.'; return false; }
+        r.trashed = true; r.trashedAt = at;
+        r.history.push({ at, by: 'susan', type: 'trash', text: 'Moved to the trash.' });
+        return r;
+      }
       if (type === 'approve') {
         if (r.status !== 'ready') { conflict = 'This request isn’t waiting for approval right now.'; return false; }
         if (!r.previewUrl) { conflict = 'There’s no preview to approve yet.'; return false; }
@@ -40,8 +67,9 @@ module.exports = async function handler(req, res) {
     });
     if (!updated) return P.send(res, 404, { error: 'Request not found.' });
     if (conflict) return P.send(res, 409, { error: conflict, request: P.publicRequest(updated) });
-    const n = await P.notifyRoutine(type, id);
-    await P.recordNotify(id, type, n);
+    const event = type === 'trash' ? 'trashed' : type === 'restore' ? 'restored' : type;
+    const n = await P.notifyRoutine(event, id);
+    await P.recordNotify(id, event, n);
     const saved = await P.getRequest(id);
     return P.send(res, 200, { ok: true, request: P.publicRequest(saved || updated), notified: n.ok });
   } catch (e) {

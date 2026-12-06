@@ -12,6 +12,7 @@ const UPLOAD_PREFIX = 'portal/uploads/';
 const RL_PREFIX = 'portal/ratelimit/';
 const COOKIE = '__Host-cp_session';
 const SESSION_DAYS = 30;
+const TRASH_DAYS = 30;
 const WEBHOOK_URL = 'https://api2.cursor.sh/automations/webhook/a639a67d-5b48-57ce-b095-66d0450fe821';
 
 const STATUSES = {
@@ -228,6 +229,20 @@ async function listRequests() {
   return out.filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
+// Trash older than TRASH_DAYS is deleted for good whenever Susan's list is read.
+async function purgeExpiredTrash(items) {
+  const cutoff = Date.now() - TRASH_DAYS * 86400 * 1000;
+  const keep = [];
+  let purged = 0;
+  for (const r of items) {
+    if (r.trashed && r.trashedAt && Date.parse(r.trashedAt) < cutoff) {
+      try { await deleteRequest(r.id); purged++; continue; } catch (e) { /* keep it, try next time */ }
+    }
+    keep.push(r);
+  }
+  return { items: keep, purged };
+}
+
 async function deleteRequest(id) {
   const rec = await getRequest(id);
   const toDelete = [reqPath(id)];
@@ -316,6 +331,7 @@ function publicRequest(r) {
       url: `/api/portal/file?id=${encodeURIComponent(r.id)}&p=${encodeURIComponent(a.pathname)}` })),
     history: r.history || [],
     approval: r.approval || null, liveAt: r.liveAt || null,
+    trashed: Boolean(r.trashed), trashedAt: r.trashedAt || null,
     notifyOk: r.lastNotify ? r.lastNotify.ok : null,
   };
 }
@@ -337,10 +353,10 @@ function originOf(req) {
 }
 
 module.exports = {
-  STATUSES, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, RL_PREFIX, COOKIE,
+  STATUSES, TRASH_DAYS, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, RL_PREFIX, COOKIE,
   now, sha256hex, safeEqual, send, readRaw, readJson, clientIp,
   portalConfigured, makeSessionCookie, clearSessionCookie, getSession, requireSession, requireBot, sameOriginWrite,
-  validId, newId, getRequest, createRequest, updateRequest, listRequests, deleteRequest, readBlobJson, writeBlobJson,
+  validId, newId, getRequest, createRequest, updateRequest, listRequests, purgeExpiredTrash, deleteRequest, readBlobJson, writeBlobJson,
   cleanFileName, extOf, signUpload, verifyUploads, verifyDownload,
   notifyRoutine, recordNotify, publicRequest, botRequest, originOf,
 };

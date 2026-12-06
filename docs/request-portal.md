@@ -2,7 +2,7 @@
 
 Susan Plummer sends website change requests at **https://create-found.org/admin** (unlinked, `noindex`,
 password-gated). An automated assistant routine does the edits on a preview branch. Susan reviews the
-preview and clicks **Approve (go live)**, and the routine then merges to `main`. Alex decided that
+preview and clicks **Approve (go live)**, and the routine then merges to `main`. Susan can also **Delete** a request: it goes to a Trash tab, where she can **Restore** it or **Delete forever**. Alex decided that
 Susan's approval goes live right away, with no second sign-off.
 
 ## Pieces
@@ -69,6 +69,7 @@ Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 rand
   "approval": null,                    // set ONLY by Susan's authenticated Approve:
   // "approval": { "approvedAt": "…", "by": "susan", "previewUrl": "<preview she approved>", "commit": "…", "userAgent": "…" },
   "readyAt": "…", "liveAt": null, "liveCommit": null,
+  "trashed": false, "trashedAt": null,   // soft delete flag; status is left exactly as it was
   "lastNotify": { "type": "new", "ok": true, "status": 200, "at": "…" }
 }
 ```
@@ -85,14 +86,33 @@ Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 rand
 | `live` | Live | assistant (only if an approval is recorded) | On create-found.org |
 | `problem` | Problem | assistant | Something failed. Put the details in `note` and tell Alex. |
 
+### Trash (soft delete)
+
+- **Delete** sets `trashed: true` and `trashedAt`. `status`, `previewUrl`, `note`, `approval` and everything else stay
+  untouched, so **Restore** (`trashed: false`) puts the request back exactly as it was.
+- Delete is refused (409) while `status == "approved"` because the request is going live. Delete forever is only
+  allowed for requests already in the trash.
+- **A trashed request is locked.** Approve, Request changes and reply return 409, and so do bot writes
+  (`POST /api/portal/bot` returns 409 with "request is in the trash"). A request can't be approved or merged from the trash.
+- **Delete forever** (Susan, from the Trash tab) deletes the JSON record and all its attachment blobs. It sends no webhook.
+- Auto-purge: trash older than **30 days** is deleted for good whenever Susan's list is read. The Trash tab says so.
+- The bot list (`GET /api/portal/bot`) **hides trashed requests**. Add `?includeTrashed=1` to see them.
+
 ## Webhook to the routine
 
 Each Susan action POSTs this to `https://api2.cursor.sh/automations/webhook/a639a67d-5b48-57ce-b095-66d0450fe821`
 with `Authorization: Bearer $ROUTINE_WEBHOOK_SECRET`:
 
 ```json
-{ "type": "new" | "changes" | "reply" | "approve", "requestId": "r20261205-k3x9m" }
+{ "type": "new" | "changes" | "reply" | "approve" | "trashed" | "restored", "requestId": "r20261205-k3x9m" }
 ```
+
+- `new`, `changes`, `reply`: build or rework the change (see Routine steps).
+- `approve`: merge and go live (only if storage shows an approval and the request isn't trashed).
+- **`trashed`: Susan deleted the request. Do nothing, or at most delete the unmerged `portal-<requestId>` preview branch.
+  Never merge. Don't call the bot API for it.** If the request was `working`, the in-progress run ends on its own, because its next write returns 409.
+- **`restored`: leave it alone.** Don't rebuild or change anything. The request returns to the status it had, and Susan
+  continues from there (for example, she can still approve a `ready` one).
 
 The payload carries only the ID, so always read the request from the bot API. If the POST fails, the
 request still saves. `lastNotify.ok` becomes `false`, a `notify_failed` history entry is added, and Susan
@@ -130,12 +150,15 @@ curl -s -X POST -H "$(auth)" -H 'Content-Type: application/json' "$API" \
 curl -s -X POST -H "$(auth)" -H 'Content-Type: application/json' "$API" \
   -d '{"id":"r20261205-k3x9m","status":"live","liveCommit":"def5678","note":"Live on create-found.org."}'
 
-# Delete a request and its attachments (tests/cleanup only)
+# Include trashed requests in the list (hidden by default)
+curl -s -H "$(auth)" "$API?includeTrashed=1"
+
+# Delete a request and its attachments (tests/cleanup only; works even when trashed)
 curl -s -X DELETE -H "$(auth)" "$API?id=r20261205-k3x9m"
 ```
 
 Errors: `400` bad input, `401` bad token, `404` unknown ID, and `409` for a rule violation
-(`ready` without `previewUrl`, `needs_info` without `note`, `live` without a recorded approval).
+(`ready` without `previewUrl`, `needs_info` without `note`, `live` without a recorded approval, or **any write to a trashed request**).
 The bot can never set `approved`.
 
 ## Branches
@@ -149,7 +172,11 @@ The bot can never set `approved`.
 
 Webhook received: `{type, requestId}`.
 
-1. **Read the request**: `GET $API?id=<requestId>`. If it's missing (deleted), stop.
+0. **If `type` is `trashed` or `restored`: stop here.** For `trashed` you may delete the unmerged `portal-<requestId>` branch
+   (`git push origin --delete portal-<requestId>`) if it exists and isn't merged. Never merge it, and don't touch `main`.
+   For `restored`, do nothing at all.
+
+1. **Read the request**: `GET $API?id=<requestId>`. If it's missing (deleted) or `trashed` is true, stop.
    If the title is `TEST - ignore`, it's an automated test. Do nothing except optionally note it, then stop.
 2. **type `new`, `changes` or `reply`:**
    1. Set **Working on it**: `POST {"id","status":"working","note":"Working on it."}`.
@@ -164,7 +191,7 @@ Webhook received: `{type, requestId}`.
       filtered to project `prj_XuJOZ5Lt6cCchZtOYZG87vbC3VFD`, the branch and the SHA. Check it on phone and desktop.
    6. Set **Ready for review**: `POST {"id","status":"ready","previewUrl":"<preview URL>","commit":"<sha>","note":"<what changed, plain language>"}`.
 3. **type `approve`:**
-   1. **Re-check storage.** `GET $API?id=<requestId>` and continue only if `status == "approved"`,
+   1. **Re-check storage.** `GET $API?id=<requestId>` and continue only if `trashed` is not true, `status == "approved"`,
       `approval.approvedAt` is set, and `approval.previewUrl == previewUrl`. Otherwise stop.
       Susan approves only from her signed-in session, so these fields can't be faked by the webhook caller.
    2. Merge `portal-<requestId>` into `main`. Fast-forward, or merge `origin/main` into the branch first if

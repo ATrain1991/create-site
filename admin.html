@@ -80,6 +80,15 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--red)}
 .subform{margin-top:14px;display:none}.subform.show{display:block}
 details.help{margin-top:40px;border-top:1px solid var(--line);padding-top:18px}
 details.help summary{cursor:pointer;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:600;padding:10px 14px;cursor:pointer;margin-bottom:-1px}
+.tab:hover{color:#fff}.tab.on{color:#fff;border-bottom-color:var(--red)}
+.tab .cnt{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;font-size:12px;background:#1b1b1b;border:1px solid #2a2a2a;color:rgba(255,255,255,.75)}
+.req-foot{display:flex;justify-content:flex-end;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.btn-del{background:transparent;color:#ff8a9a;border:1.5px solid rgba(255,138,154,.4);min-height:40px;padding:9px 18px;font-size:14px}
+.btn-del:hover{border-color:#ff8a9a;background:#1c070b}
+.req.trashed{opacity:.92}.req.trashed .req-title{color:rgba(255,255,255,.75)}
+.trashnote{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 16px}
 .legend{list-style:none;margin-top:14px;display:grid;gap:10px}
 .legend li{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:baseline}
 .status{padding:14px 16px;border-left:3px solid #555;background:#0e0e0e;margin:12px 0;font-size:14px}
@@ -136,6 +145,12 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     <div class="msg" id="nr-msg" hidden></div>
   </form>
 
+  <div class="tabs" role="tablist">
+    <button class="tab on" id="tab-req" type="button" role="tab" aria-selected="true" data-tab="req">Requests <span class="cnt" id="cnt-req">0</span></button>
+    <button class="tab" id="tab-trash" type="button" role="tab" aria-selected="false" data-tab="trash">Trash <span class="cnt" id="cnt-trash">0</span></button>
+  </div>
+  <p class="trashnote" id="trashnote" hidden>Deleted requests wait here. Restore one to put it back exactly as it was. Anything left in the trash for 30 days is deleted for good automatically.</p>
+
   <div id="list"><div class="empty">Loading your requests…</div></div>
 
   <details class="help">
@@ -176,7 +191,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   const MAX_BYTES = 4 * 1024 * 1024, MAX_FILES = 6;
   const OK_EXT = ['pdf','doc','docx','png','jpg','jpeg','gif','webp','heic','heif'];
   const ATTN = { ready: 0, needs_info: 0, problem: 1, submitted: 2, working: 2, approved: 2, live: 3 };
-  const state = { requests: [], open: new Set(), drafts: {}, files: {}, sub: {}, sig: '' };
+  const state = { requests: [], open: new Set(), drafts: {}, files: {}, sub: {}, sig: '', view: 'req' };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (iso) => { try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT'; } catch (e) { return iso; } };
@@ -272,19 +287,23 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   }
   function whoLabel(h) { return h.by === 'susan' ? 'You' : h.by === 'assistant' ? 'Assistant' : 'Update'; }
   function histText(h) {
-    const t = { new: 'Sent the request', changes: 'Asked for changes', reply: 'Replied', approve: 'Approved — go live' }[h.type];
-    let s = h.type === 'approve' ? t : (h.text || t || '');
+    const t = { new: 'Sent the request', changes: 'Asked for changes', reply: 'Replied', approve: 'Approved — go live', trash: 'Moved to the trash', restore: 'Restored from the trash' }[h.type];
+    let s = (h.type === 'approve' || h.type === 'trash' || h.type === 'restore') ? t : (h.text || t || '');
     if (h.files && h.files.length) s += (s ? '\n' : '') + '📎 ' + h.files.join(', ');
     return s;
   }
   function card(r) {
     const open = state.open.has(r.id);
     const attn = r.status === 'ready' || r.status === 'needs_info';
-    let h = '<div class="req' + (open ? ' open' : '') + (attn ? ' attn' : '') + '" id="req-' + r.id + '">' +
+    let h = '<div class="req' + (open ? ' open' : '') + (attn && !r.trashed ? ' attn' : '') + (r.trashed ? ' trashed' : '') + '" id="req-' + r.id + '">' +
       '<button class="req-head" type="button" data-toggle="' + r.id + '" aria-expanded="' + open + '"><div><div class="req-title">' + esc(r.title) + '</div>' +
       '<div class="req-meta">Sent ' + esc(fmt(r.createdAt)) + (r.updatedAt && r.updatedAt !== r.createdAt ? ' · updated ' + esc(fmt(r.updatedAt)) : '') + '</div></div>' +
       '<span class="chip s-' + esc(r.status) + '">' + esc(r.statusLabel) + '</span><span class="chev">▶</span></button><div class="req-body">';
-    h += statusCallout(r);
+    if (r.trashed) {
+      h += '<div class="callout red"><p><b>In the trash' + (r.trashedAt ? ' since ' + esc(fmt(r.trashedAt)) : '') + '.</b> Nothing will happen with it while it’s here. Restore it to put it back as it was (' + esc(r.statusLabel) + ').</p>' +
+        '<div class="btns"><button class="btn btn-ghost" data-act="restore" data-id="' + r.id + '">Restore</button>' +
+        '<button class="btn btn-del" data-act="purge" data-id="' + r.id + '">Delete forever</button></div></div>';
+    } else h += statusCallout(r);
     if (r.note) h += '<div class="note"><b>Note from the assistant</b>' + esc(r.note) + '</div>';
     if (r.previewUrl && !['ready', 'working', 'live'].includes(r.status)) h += '<p class="p-small" style="margin-top:12px">Preview: <a href="' + esc(r.previewUrl) + '" target="_blank" rel="noopener" style="color:#fff">' + esc(r.previewUrl) + '</a></p>';
     h += '<h3>Request</h3><div class="desc">' + esc(r.description) + '</div>';
@@ -295,12 +314,22 @@ code{background:#151515;padding:1px 5px;font-size:13px}
       h += '<h3>History</h3><ul class="thread">' + r.history.slice().reverse().map((x) =>
         '<li class="by-' + esc(x.by) + '"><span class="who">' + esc(whoLabel(x)) + '</span><span class="when">' + esc(fmt(x.at)) + '</span><div class="txt">' + esc(histText(x)) + '</div></li>').join('') + '</ul>';
     }
+    if (!r.trashed) h += '<div class="req-foot"><button class="btn btn-del" type="button" data-act="trash" data-id="' + r.id + '">Delete</button></div>';
     return h + '</div></div>';
+  }
+  function setView(v) {
+    state.view = v;
+    document.querySelectorAll('.tab').forEach((t) => { const on = t.dataset.tab === v; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+    $('trashnote').hidden = v !== 'trash';
+    render();
   }
   function render() {
     const list = $('list');
-    const rs = state.requests.slice().sort((a, b) => (ATTN[a.status] ?? 2) - (ATTN[b.status] ?? 2) || String(b.createdAt).localeCompare(String(a.createdAt)));
-    if (!rs.length) { list.innerHTML = '<div class="empty">No requests yet. Tap “New request” to send your first one.</div>'; return; }
+    const trashed = state.requests.filter((r) => r.trashed), live = state.requests.filter((r) => !r.trashed);
+    $('cnt-req').textContent = live.length; $('cnt-trash').textContent = trashed.length;
+    const shown = state.view === 'trash' ? trashed : live;
+    const rs = shown.slice().sort((a, b) => (ATTN[a.status] ?? 2) - (ATTN[b.status] ?? 2) || String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (!rs.length) { list.innerHTML = state.view === 'trash' ? '<div class="empty">The trash is empty.</div>' : '<div class="empty">No requests yet. Tap “New request” to send your first one.</div>'; return; }
     list.innerHTML = rs.map(card).join('');
     Object.keys(state.files).forEach(renderFileList);
   }
@@ -310,12 +339,14 @@ code{background:#151515;padding:1px 5px;font-size:13px}
       const sig = JSON.stringify(j.requests);
       if (sig === state.sig) return;
       state.sig = sig; state.requests = j.requests;
+      if (j.purged) toast(j.purged + ' old request' + (j.purged === 1 ? '' : 's') + ' removed from the trash (30 days).');
       if (quiet && document.activeElement && document.activeElement.closest && document.activeElement.closest('#list textarea')) return;
       render();
     } catch (e) { if (!quiet) $('list').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
   }
 
   // ---- events ----
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.tab)));
   $('new-btn').addEventListener('click', () => { const f = $('new-form'); f.hidden = !f.hidden; if (!f.hidden) $('nr-title').focus(); });
   $('nr-cancel').addEventListener('click', () => { $('new-form').hidden = true; });
   $('reload').addEventListener('click', () => { state.sig = ''; load(); });
@@ -348,6 +379,26 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'trash') {
+      if (!confirm('Move this request to the trash? You can restore it later.')) return;
+      b.disabled = true;
+      try { await api('/api/portal/action', { method: 'POST', json: { requestId: id, type: 'trash' } }); state.open.delete(id); toast('Moved to the trash. You can restore it from the Trash tab.'); }
+      catch (err) { toast(err.message); }
+      state.sig = ''; return load();
+    }
+    if (act === 'restore') {
+      b.disabled = true;
+      try { await api('/api/portal/action', { method: 'POST', json: { requestId: id, type: 'restore' } }); toast('Restored. It’s back in Requests, just as it was.'); }
+      catch (err) { toast(err.message); }
+      state.sig = ''; return load();
+    }
+    if (act === 'purge') {
+      if (!confirm('Delete this request forever? Its files will be deleted too. This can’t be undone.')) return;
+      b.disabled = true;
+      try { await api('/api/portal/action', { method: 'POST', json: { requestId: id, type: 'purge' } }); state.open.delete(id); toast('Deleted forever.'); }
+      catch (err) { toast(err.message); }
+      state.sig = ''; return load();
+    }
     if (act === 'show-changes') { const key = 'changes-' + id; state.sub[key] = !state.sub[key]; $('sf-' + key).classList.toggle('show', state.sub[key]); if (state.sub[key]) $('ta-' + key).focus(); return; }
     if (act === 'approve') {
       if (!confirm('Approve this change and put it live on create-found.org now?')) return;

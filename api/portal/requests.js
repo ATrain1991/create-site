@@ -6,8 +6,8 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       if (!P.requireSession(req, res)) return;
-      const items = await P.listRequests();
-      return P.send(res, 200, { requests: items.map(P.publicRequest), statuses: P.STATUSES });
+      const { items, purged } = await P.purgeExpiredTrash(await P.listRequests());
+      return P.send(res, 200, { requests: items.map(P.publicRequest), statuses: P.STATUSES, trashDays: P.TRASH_DAYS, purged });
     }
     if (req.method !== 'POST') return P.send(res, 405, { error: 'GET or POST' });
     if (!P.requireSession(req, res, { write: true })) return;
@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
       branch: `portal-${id}`, previewUrl: null, note: null, commit: null,
       attachments: files.map((f) => ({ ...f, at, by: 'susan' })),
       history: [{ at, by: 'susan', type: 'new', text: description, files: files.map((f) => f.name) }],
-      approval: null, liveAt: null, lastNotify: null,
+      approval: null, liveAt: null, lastNotify: null, trashed: false, trashedAt: null,
     };
     await P.createRequest(record);
     const n = await P.notifyRoutine('new', id);

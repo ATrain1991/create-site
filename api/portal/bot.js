@@ -1,9 +1,9 @@
 // Assistant (routine) API. Auth: Authorization: Bearer $PORTAL_BOT_TOKEN
-//   GET    /api/portal/bot                 -> {requests:[summary...]}
+//   GET    /api/portal/bot                 -> {requests:[summary...]}  (trashed ones are hidden; add ?includeTrashed=1)
 //   GET    /api/portal/bot?id=<id>         -> {request: full record, attachments with 1-hour downloadUrl}
 //   POST   /api/portal/bot  {id, status?, previewUrl?, note?, branch?, commit?, liveCommit?}
 //   DELETE /api/portal/bot?id=<id>         -> delete the request JSON and its attachments
-// Rules: the bot can't set "approved" (only Susan can); "ready" needs a previewUrl and clears any old
+// Rules: writes to a trashed request are rejected with 409. The bot can't set "approved" (only Susan can); "ready" needs a previewUrl and clears any old
 // approval; "live" needs a recorded approval; "needs_info" needs a note (the question for Susan).
 const P = require('../_lib/portal');
 
@@ -21,11 +21,14 @@ module.exports = async function handler(req, res) {
         if (!r) return P.send(res, 404, { error: 'not found' });
         return P.send(res, 200, { request: P.botRequest(r, P.originOf(req)) });
       }
-      const items = await P.listRequests();
+      const all = await P.listRequests();
+      const withTrash = url.searchParams.get('includeTrashed') === '1';
+      const items = withTrash ? all : all.filter((r) => !r.trashed);
       return P.send(res, 200, {
         statuses: P.STATUSES,
         requests: items.map((r) => ({ id: r.id, title: r.title, status: r.status, statusLabel: P.STATUSES[r.status],
           createdAt: r.createdAt, updatedAt: r.updatedAt, branch: r.branch, previewUrl: r.previewUrl,
+          trashed: Boolean(r.trashed), trashedAt: r.trashedAt || null,
           approvedAt: r.approval ? r.approval.approvedAt : null, attachments: (r.attachments || []).length })),
       });
     }
@@ -48,6 +51,7 @@ module.exports = async function handler(req, res) {
     }
     let err = null;
     const updated = await P.updateRequest(id, (r) => {
+      if (r.trashed) { err = 'request is in the trash: no changes allowed (Susan must restore it first)'; return false; }
       const at = P.now();
       const note = body.note !== undefined && body.note !== null ? String(body.note).trim().slice(0, 4000) : undefined;
       if (body.previewUrl !== undefined) r.previewUrl = body.previewUrl || null;
