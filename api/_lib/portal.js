@@ -2,7 +2,10 @@
 // Storage: private Vercel Blob store "create-portal" (BLOB_READ_WRITE_TOKEN).
 // See docs/request-portal.md for the layout, statuses and bot API.
 const crypto = require('crypto');
-const { put, get, del, list, BlobPreconditionFailedError } = require('@vercel/blob');
+const { put, get, head, del, list, BlobPreconditionFailedError } = require('@vercel/blob');
+
+// get() returns the HTTP ETag header (often quoted, sometimes weak). put({ifMatch})
+// expects the store ETag from head()/put(). Normalize and prefer head().
 
 const REQ_PREFIX = 'portal/requests/';
 const UPLOAD_PREFIX = 'portal/uploads/';
@@ -159,11 +162,20 @@ function newId() {
 }
 const reqPath = (id) => `${REQ_PREFIX}${id}.json`;
 
+function normalizeEtag(etag) {
+  return String(etag || '').trim().replace(/^W\//i, '').replace(/^"|"$/g, '');
+}
+
 async function readBlobJson(pathname) {
   const r = await get(pathname, { access: 'private', useCache: false });
   if (!r || r.statusCode !== 200) return null;
   const text = await new Response(r.stream).text();
-  return { data: JSON.parse(text), etag: r.blob.etag };
+  let etag = normalizeEtag(r.blob.etag);
+  try {
+    const h = await head(pathname);
+    if (h && h.etag) etag = normalizeEtag(h.etag);
+  } catch (e) { /* fall back to the get() etag */ }
+  return { data: JSON.parse(text), etag };
 }
 
 async function writeBlobJson(pathname, data, etag) {
