@@ -1,15 +1,21 @@
 // Shared helpers for Susan's change-request portal (/admin).
-// Storage: private Vercel Blob store "create-portal" (BLOB_READ_WRITE_TOKEN).
+// Storage: Upstash Redis (free plan) via the Vercel Marketplace integration.
+//   env: KV_REST_API_URL + KV_REST_API_TOKEN (or UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
+// Built to use as few Redis commands as possible (the free plan allows 500K commands/month).
 // See docs/request-portal.md for the layout, statuses and bot API.
 const crypto = require('crypto');
-const { put, get, head, del, list, BlobPreconditionFailedError } = require('@vercel/blob');
+const { Redis } = require('@upstash/redis');
 
-// get() returns the HTTP ETag header (often quoted, sometimes weak). put({ifMatch})
-// expects the store ETag from head()/put(). Normalize and prefer head().
-
-const REQ_PREFIX = 'portal/requests/';
+const K = {
+  reqs: 'portal:reqs',            // HASH  id -> request JSON (one HGETALL lists everything)
+  file: (p) => `portal:file:${p}`,// STRING base64 of one attachment (staged with a 24h TTL until attached)
+  bytes: 'portal:bytes',          // STRING total base64 bytes of attached files (quota guard)
+  rl: (h) => `portal:rl:${h}`,    // STRING failed-login counter with 15 min TTL
+  purge: 'portal:purge-lock',     // STRING set NX for 24h: trash auto-purge runs at most once a day
+};
 const UPLOAD_PREFIX = 'portal/uploads/';
-const RL_PREFIX = 'portal/ratelimit/';
+const STORAGE_LIMIT_BYTES = 200 * 1024 * 1024; // free plan holds 256 MB; stop well before
+const STAGE_TTL_SEC = 86400;
 const COOKIE = '__Host-cp_session';
 const SESSION_DAYS = 30;
 const TRASH_DAYS = 30;
@@ -25,7 +31,7 @@ const STATUSES = {
   problem: 'Problem',
 };
 
-const MAX_FILE_BYTES = 4 * 1024 * 1024; // Vercel function body limit is 4.5 MB
+const MAX_FILE_BYTES = 4 * 1024 * 1024; // Vercel function body limit is 4.5 MB (base64 ~5.4 MB < Upstash 10 MB request cap)
 const MAX_FILES = 6;
 const ALLOWED_EXT = {
   pdf: 'application/pdf',
@@ -80,8 +86,24 @@ function clientIp(req) {
 }
 
 // ---------- config / fail-closed ----------
+function redisEnv() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url, token } : null;
+}
+function storageConfigured() { return Boolean(redisEnv()); }
 function portalConfigured() {
-  return Boolean(process.env.ADMIN_PASSWORD && process.env.SESSION_SECRET && process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(process.env.ADMIN_PASSWORD && process.env.SESSION_SECRET && storageConfigured());
+}
+let _redis = null;
+function redis() {
+  if (!_redis) {
+    const e = redisEnv();
+    if (!e) throw Object.assign(new Error('Storage is not configured.'), { code: 503 });
+    // Plain strings in and out (we store JSON / base64 ourselves).
+    _redis = new Redis({ url: e.url, token: e.token, automaticDeserialization: false, responseEncoding: false, retry: { retries: 2 } });
+  }
+  return _redis;
 }
 
 // ---------- sessions (must match middleware.js) ----------
@@ -145,7 +167,7 @@ function requireSession(req, res, { write = false } = {}) {
 
 function requireBot(req, res) {
   const token = process.env.PORTAL_BOT_TOKEN;
-  if (!token || !process.env.BLOB_READ_WRITE_TOKEN) { send(res, 503, { error: 'bot API not configured' }); return false; }
+  if (!token || !storageConfigured()) { send(res, 503, { error: 'bot API not configured' }); return false; }
   const h = String(req.headers.authorization || '');
   if (!h.startsWith('Bearer ') || !safeEqual(h.slice(7).trim(), token)) {
     send(res, 401, { error: 'unauthorized' }); return false;
@@ -161,95 +183,137 @@ function newId() {
   const rand = Array.from(crypto.randomBytes(5)).map((b) => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   return `r${d}-${rand}`;
 }
-const reqPath = (id) => `${REQ_PREFIX}${id}.json`;
 
-function normalizeEtag(etag) {
-  return String(etag || '').trim().replace(/^W\//i, '').replace(/^"|"$/g, '');
-}
+// Compare-and-set on the record's version field `v` (replaces the old Blob ETag/ifMatch logic).
+// Returns 1 = saved, 0 = version changed underneath us (retry), -1 = record missing.
+const CAS_LUA = `
+local cur = redis.call('HGET', KEYS[1], ARGV[1])
+if not cur then return -1 end
+local v = cjson.decode(cur)['v'] or 0
+if tostring(v) ~= ARGV[2] then return 0 end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[3])
+return 1`;
 
-async function readBlobJson(pathname) {
-  const r = await get(pathname, { access: 'private', useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  const text = await new Response(r.stream).text();
-  let etag = normalizeEtag(r.blob.etag);
-  try {
-    const h = await head(pathname);
-    if (h && h.etag) etag = normalizeEtag(h.etag);
-  } catch (e) { /* fall back to the get() etag */ }
-  return { data: JSON.parse(text), etag };
-}
-
-async function writeBlobJson(pathname, data, etag) {
-  const opts = { access: 'private', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60 };
-  if (etag) opts.ifMatch = etag; else opts.allowOverwrite = true;
-  return put(pathname, JSON.stringify(data, null, 2), opts);
-}
+const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch (e) { return null; } };
 
 async function getRequest(id) {
   if (!validId(id)) return null;
-  const r = await readBlobJson(reqPath(id));
-  return r ? r.data : null;
+  return parse(await redis().hget(K.reqs, id));
 }
 
 async function createRequest(record) {
-  await put(reqPath(record.id), JSON.stringify(record, null, 2), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, cacheControlMaxAge: 60,
-  });
+  record.v = 1;
+  const ok = await redis().hsetnx(K.reqs, record.id, JSON.stringify(record));
+  if (!ok) throw new Error('Duplicate request id, please try again.');
   return record;
 }
 
-// Read-modify-write with ETag; retries on concurrent edits.
+// Read-modify-write with a version check: 2 commands (HGET + EVAL) per save.
 async function updateRequest(id, mutate) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const cur = await readBlobJson(reqPath(id));
+    const cur = await getRequest(id);
     if (!cur) return null;
-    const next = await mutate(cur.data);
-    if (next === false) return cur.data; // no change
+    const prevV = cur.v || 0;
+    const next = await mutate(JSON.parse(JSON.stringify(cur)));
+    if (next === false) return cur; // no change
     next.updatedAt = now();
-    try {
-      await writeBlobJson(reqPath(id), next, cur.etag);
-      return next;
-    } catch (e) {
-      if (e instanceof BlobPreconditionFailedError || /precondition/i.test(String(e && e.message))) continue;
-      throw e;
-    }
+    next.v = prevV + 1;
+    const r = await redis().eval(CAS_LUA, [K.reqs], [id, String(prevV), JSON.stringify(next)]);
+    if (Number(r) === 1) return next;
+    if (Number(r) === -1) return null;
   }
   throw new Error('Could not save (too many concurrent edits). Try again.');
 }
 
+function sortRecords(arr) {
+  return arr.filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function hashToRecords(h) {
+  if (!h) return [];
+  if (Array.isArray(h)) { const o = {}; for (let i = 0; i < h.length; i += 2) o[h[i]] = h[i + 1]; h = o; }
+  return sortRecords(Object.values(h).map((v) => (typeof v === 'string' ? parse(v) : v)));
+}
+
+// All requests in ONE command (HGETALL).
 async function listRequests() {
-  const paths = [];
-  let cursor;
-  do {
-    const page = await list({ prefix: REQ_PREFIX, cursor, limit: 1000 });
-    page.blobs.forEach((b) => paths.push(b.pathname));
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  const out = await Promise.all(paths.map((p) => readBlobJson(p).then((r) => r && r.data).catch(() => null)));
-  return out.filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  return hashToRecords(await redis().hgetall(K.reqs));
 }
 
-// Trash older than TRASH_DAYS is deleted for good whenever Susan's list is read.
-async function purgeExpiredTrash(items) {
-  const cutoff = Date.now() - TRASH_DAYS * 86400 * 1000;
-  const keep = [];
+// Susan's list: HGETALL + a once-a-day purge lock, in one round trip (2 commands).
+// Trash older than TRASH_DAYS is deleted for good only when the daily lock is won.
+async function listRequestsWithDailyPurge() {
+  const pl = redis().pipeline();
+  pl.hgetall(K.reqs);
+  pl.set(K.purge, now(), { nx: true, ex: 86400 });
+  const [h, lock] = await pl.exec();
+  let items = hashToRecords(h);
   let purged = 0;
-  for (const r of items) {
-    if (r.trashed && r.trashedAt && Date.parse(r.trashedAt) < cutoff) {
-      try { await deleteRequest(r.id); purged++; continue; } catch (e) { /* keep it, try next time */ }
+  if (lock === 'OK') {
+    const cutoff = Date.now() - TRASH_DAYS * 86400 * 1000;
+    const keep = [];
+    for (const r of items) {
+      if (r.trashed && r.trashedAt && Date.parse(r.trashedAt) < cutoff) {
+        try { await deleteRequest(r.id, r); purged++; continue; } catch (e) { /* keep; retry tomorrow */ }
+      }
+      keep.push(r);
     }
-    keep.push(r);
+    items = keep;
   }
-  return { items: keep, purged };
+  return { items, purged };
 }
 
-async function deleteRequest(id) {
-  const rec = await getRequest(id);
-  const toDelete = [reqPath(id)];
-  if (rec && Array.isArray(rec.attachments)) rec.attachments.forEach((a) => a.pathname && toDelete.push(a.pathname));
-  await del(toDelete);
-  return { deleted: toDelete.length };
+// Removes the record and its attachments, and gives their bytes back to the quota (1 transaction).
+async function deleteRequest(id, known) {
+  const rec = known || await getRequest(id);
+  const atts = (rec && Array.isArray(rec.attachments)) ? rec.attachments.filter((a) => a.pathname) : [];
+  const stored = atts.reduce((n, a) => n + (a.storedBytes || 0), 0);
+  const tx = redis().multi();
+  tx.hdel(K.reqs, id);
+  if (atts.length) tx.del(...atts.map((a) => K.file(a.pathname)));
+  if (stored) tx.decrby(K.bytes, stored);
+  await tx.exec();
+  return { deleted: 1 + atts.length };
 }
+
+// ---------- attachment storage ----------
+// Stage an upload: refused if attached files + this one would pass STORAGE_LIMIT_BYTES. 1 command.
+const STAGE_LUA = `
+local used = tonumber(redis.call('GET', KEYS[2]) or '0')
+if used + string.len(ARGV[1]) > tonumber(ARGV[2]) then return 0 end
+redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[3]))
+return 1`;
+async function stageFile(pathname, buf) {
+  const b64 = buf.toString('base64');
+  const ok = await redis().eval(STAGE_LUA, [K.file(pathname), K.bytes], [b64, String(STORAGE_LIMIT_BYTES), String(STAGE_TTL_SEC)]);
+  return Number(ok) === 1 ? b64.length : 0;
+}
+// Attach staged files to a request: remove the TTL and count their bytes. 1 command.
+const COMMIT_LUA = `
+local total = 0
+local missing = 0
+for i = 2, #KEYS do
+  local n = redis.call('STRLEN', KEYS[i])
+  if n > 0 then redis.call('PERSIST', KEYS[i]); total = total + n else missing = missing + 1 end
+end
+if total > 0 then redis.call('INCRBY', KEYS[1], total) end
+return missing`;
+async function commitFiles(files) {
+  if (!files.length) return files;
+  const missing = await redis().eval(COMMIT_LUA, [K.bytes, ...files.map((f) => K.file(f.pathname))], []);
+  if (Number(missing) > 0) throw Object.assign(new Error('An attached file expired. Please attach it again.'), { code: 400 });
+  return files;
+}
+async function readFile(pathname) {
+  const b64 = await redis().get(K.file(pathname));
+  return b64 ? Buffer.from(b64, 'base64') : null;
+}
+
+// ---------- login rate limit ----------
+async function getFailCount(key) { return Number(await redis().get(K.rl(key))) || 0; }
+async function addFail(key, windowSec) {
+  const tx = redis().multi(); tx.incr(K.rl(key)); tx.expire(K.rl(key), windowSec, 'NX'); await tx.exec();
+}
+async function clearFails(key) { await redis().del(K.rl(key)); }
 
 // ---------- attachments ----------
 function cleanFileName(name) {
@@ -313,12 +377,12 @@ async function notifyRoutine(type, requestId) {
 // Record the notify result on the request (best effort).
 async function recordNotify(id, type, result) {
   try {
-    await updateRequest(id, (r) => {
+    return await updateRequest(id, (r) => {
       r.lastNotify = { type, ...result };
       if (!result.ok) r.history.push({ at: result.at, by: 'system', type: 'notify_failed', text: `Automatic notification failed (${result.status || result.error}).` });
       return r;
     });
-  } catch (e) { /* ignore */ }
+  } catch (e) { return null; }
 }
 
 // ---------- public shapes ----------
@@ -353,10 +417,11 @@ function originOf(req) {
 }
 
 module.exports = {
-  STATUSES, TRASH_DAYS, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, RL_PREFIX, COOKIE,
+  STATUSES, TRASH_DAYS, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, STORAGE_LIMIT_BYTES, COOKIE,
   now, sha256hex, safeEqual, send, readRaw, readJson, clientIp,
   portalConfigured, makeSessionCookie, clearSessionCookie, getSession, requireSession, requireBot, sameOriginWrite,
-  validId, newId, getRequest, createRequest, updateRequest, listRequests, purgeExpiredTrash, deleteRequest, readBlobJson, writeBlobJson,
+  validId, newId, getRequest, createRequest, updateRequest, listRequests, listRequestsWithDailyPurge, deleteRequest,
+  stageFile, commitFiles, readFile, getFailCount, addFail, clearFails, storageConfigured,
   cleanFileName, extOf, signUpload, verifyUploads, verifyDownload,
   notifyRoutine, recordNotify, publicRequest, botRequest, originOf,
 };

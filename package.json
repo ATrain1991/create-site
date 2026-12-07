@@ -3,6 +3,6 @@
   "private": true,
   "description": "CREATE Foundation static site + Vercel functions (api/). No build step.",
   "dependencies": {
-    "@vercel/blob": "2.9.0"
+    "@upstash/redis": "1.41.1"
   }
 }

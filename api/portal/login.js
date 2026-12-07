@@ -1,6 +1,7 @@
 // POST /api/portal/login   {password}  -> sets the 30-day httpOnly session cookie
 // POST /api/portal/login   {action:"logout"} -> clears it
 // Failed logins: ~1s delay each, and max 8 failures per IP per 15 minutes (429 after).
+// Redis: 1 command per attempt (GET), +1 per failure (INCR+EXPIRE), +1 on success after failures (DEL).
 const P = require('../_lib/portal');
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -16,12 +17,6 @@ async function readBody(req) {
   return P.readJson(req, 8 * 1024);
 }
 
-async function getFails(key) {
-  try { const r = await P.readBlobJson(P.RL_PREFIX + key + '.json'); return r ? r.data : null; } catch (e) { return null; }
-}
-async function setFails(key, data) {
-  try { await P.writeBlobJson(P.RL_PREFIX + key + '.json', data); } catch (e) { /* best effort */ }
-}
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return P.send(res, 405, { error: 'POST only' });
@@ -39,22 +34,21 @@ module.exports = async function handler(req, res) {
   }
 
   const key = P.sha256hex('login|' + P.clientIp(req)).slice(0, 32);
-  const rec = await getFails(key);
-  const fresh = rec && Date.now() - rec.first < WINDOW_MS ? rec : null;
-  if (fresh && fresh.count >= MAX_FAILS) {
-    const wait = Math.ceil((fresh.first + WINDOW_MS - Date.now()) / 60000);
-    return P.send(res, 429, { error: `Too many tries. Please wait about ${wait} minute${wait === 1 ? '' : 's'} and try again.` });
+  let fails = 0;
+  try { fails = await P.getFailCount(key); } catch (e) { /* storage down: still allow the password check */ }
+  if (fails >= MAX_FAILS) {
+    return P.send(res, 429, { error: 'Too many tries. Please wait about 15 minutes and try again.' });
   }
 
   const password = String(body.password || '');
   if (!password || !P.safeEqual(password, process.env.ADMIN_PASSWORD)) {
-    await setFails(key, fresh ? { first: fresh.first, count: fresh.count + 1 } : { first: Date.now(), count: 1 });
+    try { await P.addFail(key, WINDOW_MS / 1000); } catch (e) { /* best effort */ }
     await sleep(1000);
     if (isForm) { res.statusCode = 303; res.setHeader('Location', '/admin?login=failed'); return res.end(); }
     return P.send(res, 401, { error: 'That password didn’t work. Please try again.' });
   }
 
-  if (fresh) await setFails(key, { first: 0, count: 0 });
+  if (fails) { try { await P.clearFails(key); } catch (e) { /* ignore */ } }
   if (isForm) {
     res.statusCode = 303; res.setHeader('Set-Cookie', P.makeSessionCookie()); res.setHeader('Location', '/admin');
     res.setHeader('Cache-Control', 'no-store'); return res.end();

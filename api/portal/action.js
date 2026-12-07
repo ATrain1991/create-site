@@ -30,6 +30,7 @@ module.exports = async function handler(req, res) {
     const text = String(body.text || '').trim().slice(0, 8000);
     const needsText = type === 'changes' || type === 'reply';
     const files = needsText ? P.verifyUploads(body.attachments || []) : [];
+    if (files.length) await P.commitFiles(files);
     if (needsText && !text && !files.length) return P.send(res, 400, { error: 'Please write a short message first.' });
 
     let conflict = null;
@@ -69,8 +70,7 @@ module.exports = async function handler(req, res) {
     if (conflict) return P.send(res, 409, { error: conflict, request: P.publicRequest(updated) });
     const event = type === 'trash' ? 'trashed' : type === 'restore' ? 'restored' : type;
     const n = await P.notifyRoutine(event, id);
-    await P.recordNotify(id, event, n);
-    const saved = await P.getRequest(id);
+    const saved = await P.recordNotify(id, event, n);
     return P.send(res, 200, { ok: true, request: P.publicRequest(saved || updated), notified: n.ok });
   } catch (e) {
     return P.send(res, e.code && e.code < 600 ? e.code : 500, { error: e.code ? e.message : 'Something went wrong. Please try again.' });

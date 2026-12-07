@@ -14,7 +14,7 @@ Susan's approval goes live right away, with no second sign-off.
 | Susan's API (session cookie) | `api/portal/login.js`, `requests.js`, `upload.js`, `action.js`, `file.js` |
 | Assistant API (bearer token) | `api/portal/bot.js` |
 | Shared code | `api/_lib/portal.js` |
-| Storage | Private Vercel Blob store **create-portal** (`store_jnT7euuTQw0J5j6e`), connected to the project as `BLOB_READ_WRITE_TOKEN` |
+| Storage | **Upstash Redis, Free plan** (Vercel Marketplace), connected to the project. Before Dec 7, 2026 this was a Vercel Blob store, which was suspended after it went over the free operation limit. |
 
 ### Environment variables (Vercel project `create-site`, production + preview)
 
@@ -24,7 +24,7 @@ Susan's approval goes live right away, with no second sign-off.
 | `SESSION_SECRET` | HMAC key for the session cookie and upload handles. Changing it (or `ADMIN_PASSWORD`) signs everyone out. |
 | `PORTAL_BOT_TOKEN` | Bearer token for the assistant API. Box copy: `/home/box/.secrets/create-portal-bot-token` (chmod 600). |
 | `ROUTINE_WEBHOOK_SECRET` | Bearer the site sends to the routine webhook. |
-| `BLOB_READ_WRITE_TOKEN` | Added automatically by the Blob store connection. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Added automatically by the Upstash Redis integration. `UPSTASH_REDIS_REST_URL`/`_TOKEN` also work. Without them, the portal fails closed (503). |
 
 Env var changes only take effect on the **next deployment**.
 
@@ -34,18 +34,34 @@ Env var changes only take effect on the **next deployment**.
   `__Host-cp_session`: httpOnly, Secure, SameSite=Lax, valid 30 days, signed with HMAC-SHA256 over
   `SESSION_SECRET` and the password hash.
 - Each failed login waits about 1 s. After 8 failures from one IP in 15 minutes, logins from that IP
-  get 429 until the window ends. Counters are kept in `portal/ratelimit/`.
+  get 429 until the window ends. Counters are kept in Redis `portal:rl:<hash>` with a 15-minute TTL.
 - Cookie-authenticated writes must send the header `X-Portal: 1` and come from the same origin (CSRF guard).
 - Uploads: PDF, DOC/DOCX, PNG/JPG/GIF/WEBP/HEIC, up to 4 MB each and 6 per message. The browser shrinks
   big photos before upload.
 
-## Storage layout (private Blob)
+## Storage layout (Upstash Redis, free plan)
 
 ```
-portal/requests/<requestId>.json      one JSON document per request (source of truth)
-portal/uploads/<yyyy-mm-dd>/<rand>/<file>   attachments (private; download via /api/portal/file)
-portal/ratelimit/<hash>.json          failed-login counters
+portal:reqs                   HASH   requestId -> request JSON (source of truth; one HGETALL lists all)
+portal:file:<pathname>        STRING base64 of one attachment, e.g. portal:file:portal/uploads/2026-12-07/<rand>/a.pdf
+                                     (staged with a 24h TTL at upload; the TTL is removed when it's attached)
+portal:bytes                  STRING total base64 bytes of attached files (quota guard)
+portal:rl:<hash>              STRING failed-login counter (15-minute TTL)
+portal:purge-lock             STRING set NX for 24h, so trash auto-purge runs at most once a day
 ```
+
+- **Writes are atomic.** Each record has a version field `v`. Updates read the record, change it, and save it
+  with a Lua compare-and-set, retrying if `v` changed in between. This replaced the old Blob ETag/ifMatch logic.
+- **Quota:** uploads are refused (HTTP 507, with a friendly message) once attached files would pass about 200 MB.
+  The free plan holds 256 MB. Delete forever and auto-purge give the bytes back.
+- **Free plan limits** (Upstash): 256 MB data, 500K commands/month, 10 GB bandwidth/month, 10 MB max request.
+  The free plan has no billing: going over is rate-limited, not charged.
+- **Approximate Redis commands:**
+  - Susan opening /admin: 2 (HGETALL + daily purge lock). There's no background polling. The page refreshes when
+    Susan returns to the tab, at most once every 5 minutes, or when she clicks Refresh.
+  - New request: about 4. Approve, Request changes, reply, trash or restore: about 4. Upload: 1 per file. Download: 2.
+  - Login: 1, plus 1 per failed attempt. Bot list: 1. Bot read: 1. Bot update: 2.
+  - A full e2e run: about 90. Run it once per change, not in a loop.
 
 Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 random characters.
 
@@ -62,7 +78,8 @@ Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 rand
   "previewUrl": null,                  // set by the assistant
   "note": null,                        // current note from the assistant (shown on the card)
   "commit": null,                      // preview commit SHA (optional)
-  "attachments": [ { "pathname": "portal/uploads/…/file.pdf", "name": "file.pdf", "size": 1234,
+  "v": 7,                              // version for compare-and-set (bumped on every save)
+  "attachments": [ { "pathname": "portal/uploads/…/file.pdf", "name": "file.pdf", "size": 1234, "storedBytes": 1648,
                      "contentType": "application/pdf", "at": "…", "by": "susan" } ],
   "history": [ { "at": "…", "by": "susan|assistant|system", "type": "new|changes|reply|approve|note|status|notify_failed",
                  "text": "…", "files": ["file.pdf"] } ],
@@ -94,7 +111,7 @@ Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 rand
   allowed for requests already in the trash.
 - **A trashed request is locked.** Approve, Request changes and reply return 409, and so do bot writes
   (`POST /api/portal/bot` returns 409 with "request is in the trash"). A request can't be approved or merged from the trash.
-- **Delete forever** (Susan, from the Trash tab) deletes the JSON record and all its attachment blobs. It sends no webhook.
+- **Delete forever** (Susan, from the Trash tab) deletes the JSON record and all its attachment files, and frees their storage. It sends no webhook.
 - Auto-purge: trash older than **30 days** is deleted for good whenever Susan's list is read. The Trash tab says so.
 - The bot list (`GET /api/portal/bot`) **hides trashed requests**. Add `?includeTrashed=1` to see them.
 

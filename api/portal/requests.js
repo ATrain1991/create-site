@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       if (!P.requireSession(req, res)) return;
-      const { items, purged } = await P.purgeExpiredTrash(await P.listRequests());
+      const { items, purged } = await P.listRequestsWithDailyPurge(); // 2 Redis commands
       return P.send(res, 200, { requests: items.map(P.publicRequest), statuses: P.STATUSES, trashDays: P.TRASH_DAYS, purged });
     }
     if (req.method !== 'POST') return P.send(res, 405, { error: 'GET or POST' });
@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
     const description = String(body.description || '').trim().slice(0, 8000);
     if (!title) return P.send(res, 400, { error: 'Please add a short title.' });
     if (!description) return P.send(res, 400, { error: 'Please describe what you’d like changed.' });
-    const files = P.verifyUploads(body.attachments || []);
+    const files = await P.commitFiles(P.verifyUploads(body.attachments || []));
     const at = P.now();
     const id = P.newId();
     const record = {
@@ -28,8 +28,7 @@ module.exports = async function handler(req, res) {
     };
     await P.createRequest(record);
     const n = await P.notifyRoutine('new', id);
-    await P.recordNotify(id, 'new', n);
-    const saved = await P.getRequest(id);
+    const saved = await P.recordNotify(id, 'new', n);
     return P.send(res, 200, { ok: true, request: P.publicRequest(saved || record), notified: n.ok });
   } catch (e) {
     return P.send(res, e.code && e.code < 600 ? e.code : 500, { error: e.code ? e.message : 'Something went wrong. Please try again.' });

@@ -428,8 +428,12 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     location.replace('/admin');
   });
   load();
-  setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(true); });
+  // No background polling (every list read costs Redis commands on the free plan).
+  // Refresh when coming back to the tab, at most once every 5 minutes, or with the Refresh button.
+  let lastAuto = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastAuto > 300000) { lastAuto = Date.now(); load(true); }
+  });
 })();
 
 // ---------------- Google Doc check (moved from the old admin page) ----------------
