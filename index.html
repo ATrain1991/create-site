@@ -350,11 +350,11 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
         <a class="btn btn-ghost tournament-link" href="/usopen">Event page →</a>
       </div>
       <p class="divisions-label">Tournaments</p>
-      <div class="divisions-list">
-        <div class="event-division" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen#achieve-hs"><h4>RECF Achieve High School</h4><span class="division-facts"><span id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></div>
+      <div class="divisions-list" id="evt-divisions">
         <div class="event-division" id="prog-ms" data-docs-ready="1"><a class="program-card-main" href="/usopen#achieve-ms"><h4>RECF Achieve Middle School</h4><span class="division-facts"><span id="evt-ms-grades">Grades 6–9</span><span id="evt-ms-dates">March 15–17</span></span></a><div class="program-docs"></div></div>
-        <div class="event-division" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen#engage-ms"><h4>RECF Engage Middle School</h4><span class="division-facts"><span id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-hs" data-docs-ready="1"><a class="program-card-main" href="/usopen#achieve-hs"><h4>RECF Achieve High School</h4><span class="division-facts"><span id="evt-hs-grades">Grades 9–12</span><span id="evt-hs-dates">March 18–20</span></span></a><div class="program-docs"></div></div>
         <div class="event-division" id="prog-iqel" data-docs-ready="1"><a class="program-card-main" href="/usopen#engage-elem"><h4>RECF Engage Elementary</h4><span class="division-facts"><span id="evt-iqel-grades">Grades 4–6</span><span id="evt-iqel-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
+        <div class="event-division" id="prog-engage" data-docs-ready="1"><a class="program-card-main" href="/usopen#engage-ms"><h4>RECF Engage Middle School</h4><span class="division-facts"><span id="evt-iqms-grades">Grades 6–8</span><span id="evt-iqms-dates">March 22–24</span></span></a><div class="program-docs"></div></div>
       </div>
     </article>
   </div>
@@ -628,6 +628,34 @@ function setHeroWebcast(cfg) {
   btn.setAttribute('aria-label', live ? 'Webcast (live now)' : 'Webcast');
 }
 
+// Tournaments are listed by start date, earliest first. Tournaments that start on the same day go
+// youngest participants first (lowest grades), then Engage Elementary, Engage MS, Achieve MS, Achieve HS.
+// Reads the dates/grades currently shown on the page, so it follows the Google Doc after config loads.
+function sortTournamentCards(container, cards, year) {
+  if (!container) return;
+  const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const AGE_RANK = ['iqel', 'iqms', 'ms', 'hs'];
+  const txt = id => { const el = document.getElementById(id); return el ? el.textContent : ''; };
+  const startKey = s => {
+    const m = /([A-Za-z]{3,})\.?\s+(\d{1,2})\b/.exec(String(s || ''));
+    const mi = m ? MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+    if (mi < 0) return Infinity;
+    const y = Number((/\b(\d{4})\b/.exec(String(s)) || [])[1] || year || 0);
+    return y * 10000 + (mi + 1) * 100 + Number(m[2]);
+  };
+  const gradeKey = s => {
+    const t = String(s || '');
+    const nums = (t.match(/\d+/g) || []).map(Number);
+    if (/\b(K|kindergarten)\b/i.test(t)) nums.unshift(0);
+    return nums.length ? [Math.min(...nums), Math.max(...nums)] : [Infinity, Infinity];
+  };
+  const items = cards.map(c => ({ el: document.getElementById(c.id), d: startKey(txt(c.dates)), g: gradeKey(txt(c.grades)), r: AGE_RANK.indexOf(c.pfx) }))
+                     .filter(it => it.el && it.el.parentNode === container);
+  const sorted = items.slice().sort((a, b) => (a.d - b.d) || (a.g[0] - b.g[0]) || (a.g[1] - b.g[1]) || (a.r - b.r));
+  if (sorted.every((it, i) => it === items[i]) && items.every((it, i) => container.children[i] === it.el)) return;
+  sorted.forEach(it => container.appendChild(it.el));
+}
+
 function applyConfig(cfg) {
   // Replace {YEAR} in all string values with SEASON_YEAR so the doc only needs one year field
   const year = cfg.SEASON_YEAR || '2027';
@@ -649,6 +677,12 @@ function applyConfig(cfg) {
     setText(`evt-${p}-grades`, gradeText(cfg[`USOPEN_${p.toUpperCase()}_GRADES`]));
     setText(`evt-${p}-dates`, cfg[`USOPEN_${p.toUpperCase()}_DATES`]);
   });
+  sortTournamentCards(document.getElementById('evt-divisions'), [
+    {id:'prog-hs', pfx:'hs', dates:'evt-hs-dates', grades:'evt-hs-grades'},
+    {id:'prog-ms', pfx:'ms', dates:'evt-ms-dates', grades:'evt-ms-grades'},
+    {id:'prog-engage', pfx:'iqms', dates:'evt-iqms-dates', grades:'evt-iqms-grades'},
+    {id:'prog-iqel', pfx:'iqel', dates:'evt-iqel-dates', grades:'evt-iqel-grades'},
+  ], year);
   document.getElementById('banner-sub').textContent   = cfg.BANNER_SUBTITLE;
   document.getElementById('banner-year').textContent  = cfg.SEASON_YEAR;
 

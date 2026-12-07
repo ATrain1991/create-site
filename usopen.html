@@ -265,7 +265,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 
 <!-- META STRIP -->
 <div class="meta-strip">
-  <div class="meta-item"><span class="meta-label">Dates</span><span class="meta-value" id="meta-dates">March 16–28, 2026</span></div>
+  <div class="meta-item"><span class="meta-label">Dates</span><span class="meta-value" id="meta-dates">March 15–24, 2027</span></div>
   <div class="meta-item"><span class="meta-label">Location</span><span class="meta-value" id="meta-venue">Iowa West Field House</span></div>
   <div class="meta-item"><span class="meta-label">City</span><span class="meta-value" id="meta-city">Council Bluffs, IA</span></div>
   <div class="meta-item"><span class="meta-label">Tournaments</span><span class="meta-value">4</span></div>
@@ -275,35 +275,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
 <section id="divisions" class="sec-pad" style="background:#0a0a0a;">
   <span id="tournaments" class="anchor-alias" aria-hidden="true"></span>
   <h2 class="section-title">Tournaments</h2>
-  <div class="divisions-grid">
-
-    <div class="division-card" id="achieve-hs" onclick="toggleDiv(this)">
-      <div class="div-header">
-        <div class="div-header-left">
-          <h3>RECF Achieve High School</h3>
-          <p class="div-game" id="hs-game">"Pinnacle"</p>
-        </div>
-      </div>
-      <div class="div-meta">
-        <div class="div-row"><span>Grades</span><span id="hs-grades">9th – 12th</span></div>
-        <div class="div-row"><span>Dates</span><span id="hs-dates">March 16–18</span></div>
-      </div>
-      <div>
-        <div class="div-fee-label">Registration Fee</div>
-        <div class="div-fee" id="hs-fee">$800</div>
-      </div>
-      <div class="div-expand" id="hs-expand">
-        <div class="div-expand-inner">
-          <p class="div-details-text" id="hs-details">Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Pinnacle" game. Registration fee covers the full multi-day event including all matches and awards ceremony.</p>
-          <div class="div-btn-row">
-            <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
-            <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
-          </div>
-          <div class="div-btn-row div-docs" id="hs-docs" onclick="event.stopPropagation()"></div>
-        </div>
-      </div>
-      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="hs-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
-    </div>
+  <div class="divisions-grid" id="divisions-grid">
 
     <div class="division-card" id="achieve-ms" onclick="toggleDiv(this)">
       <div class="div-header">
@@ -314,7 +286,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       </div>
       <div class="div-meta">
         <div class="div-row"><span>Grades</span><span id="ms-grades">6th – 9th</span></div>
-        <div class="div-row"><span>Dates</span><span id="ms-dates">March 19–21</span></div>
+        <div class="div-row"><span>Dates</span><span id="ms-dates">March 15–17</span></div>
       </div>
       <div>
         <div class="div-fee-label">Registration Fee</div>
@@ -333,32 +305,32 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       <button type="button" class="div-toggle" aria-expanded="false" aria-controls="ms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
-    <div class="division-card" id="engage-ms" onclick="toggleDiv(this)">
+    <div class="division-card" id="achieve-hs" onclick="toggleDiv(this)">
       <div class="div-header">
         <div class="div-header-left">
-          <h3>RECF Engage Middle School</h3>
-          <p class="div-game" id="iqms-game">"Tier Takeover"</p>
+          <h3>RECF Achieve High School</h3>
+          <p class="div-game" id="hs-game">"Pinnacle"</p>
         </div>
       </div>
       <div class="div-meta">
-        <div class="div-row"><span>Grades</span><span id="iqms-grades">6th – 8th</span></div>
-        <div class="div-row"><span>Dates</span><span id="iqms-dates">March 26–28</span></div>
+        <div class="div-row"><span>Grades</span><span id="hs-grades">9th – 12th</span></div>
+        <div class="div-row"><span>Dates</span><span id="hs-dates">March 18–20</span></div>
       </div>
       <div>
         <div class="div-fee-label">Registration Fee</div>
-        <div class="div-fee" id="iqms-fee">$700</div>
+        <div class="div-fee" id="hs-fee">$800</div>
       </div>
-      <div class="div-expand" id="iqms-expand">
+      <div class="div-expand" id="hs-expand">
         <div class="div-expand-inner">
-          <p class="div-details-text" id="iqms-details">An introductory robotics program focused on cooperative play and teamwork. The "Tier Takeover" game emphasizes collaboration and creative problem solving for middle school students.</p>
+          <p class="div-details-text" id="hs-details">Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Pinnacle" game. Registration fee covers the full multi-day event including all matches and awards ceremony.</p>
           <div class="div-btn-row">
-            <a id="iqms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
-            <a id="iqms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
+            <a id="hs-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
+            <a id="hs-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
           </div>
-          <div class="div-btn-row div-docs" id="iqms-docs" onclick="event.stopPropagation()"></div>
+          <div class="div-btn-row div-docs" id="hs-docs" onclick="event.stopPropagation()"></div>
         </div>
       </div>
-      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="hs-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
     <div class="division-card" id="engage-elem" onclick="toggleDiv(this)">
@@ -370,7 +342,7 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
       </div>
       <div class="div-meta">
         <div class="div-row"><span>Grades</span><span id="iqel-grades">4th – 6th</span></div>
-        <div class="div-row"><span>Dates</span><span id="iqel-dates">March 26–28</span></div>
+        <div class="div-row"><span>Dates</span><span id="iqel-dates">March 22–24</span></div>
       </div>
       <div>
         <div class="div-fee-label">Registration Fee</div>
@@ -387,6 +359,34 @@ html.has-subnav{scroll-padding-top:calc(var(--nav-h) + 38px);}
         </div>
       </div>
       <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqel-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
+    </div>
+
+    <div class="division-card" id="engage-ms" onclick="toggleDiv(this)">
+      <div class="div-header">
+        <div class="div-header-left">
+          <h3>RECF Engage Middle School</h3>
+          <p class="div-game" id="iqms-game">"Tier Takeover"</p>
+        </div>
+      </div>
+      <div class="div-meta">
+        <div class="div-row"><span>Grades</span><span id="iqms-grades">6th – 8th</span></div>
+        <div class="div-row"><span>Dates</span><span id="iqms-dates">March 22–24</span></div>
+      </div>
+      <div>
+        <div class="div-fee-label">Registration Fee</div>
+        <div class="div-fee" id="iqms-fee">$700</div>
+      </div>
+      <div class="div-expand" id="iqms-expand">
+        <div class="div-expand-inner">
+          <p class="div-details-text" id="iqms-details">An introductory robotics program focused on cooperative play and teamwork. The "Tier Takeover" game emphasizes collaboration and creative problem solving for middle school students.</p>
+          <div class="div-btn-row">
+            <a id="iqms-reg-link" href="#" class="div-reg-btn" onclick="event.stopPropagation()">Register →</a>
+            <a id="iqms-sched-link" href="#" target="_blank" class="div-sched-btn" onclick="event.stopPropagation()">View Schedule →</a>
+          </div>
+          <div class="div-btn-row div-docs" id="iqms-docs" onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+      <button type="button" class="div-toggle" aria-expanded="false" aria-controls="iqms-expand"><span class="div-toggle-text">More info</span><span class="div-toggle-chev" aria-hidden="true">⌄</span></button>
     </div>
 
   </div>
@@ -485,18 +485,18 @@ const DEFAULTS = {
   LEGAL_URL: 'legal.html',
   BOARD_URL: 'board.html',
 
-  USOPEN_HERO_EYEBROW: 'March 16–28, {YEAR} · Council Bluffs, IA',
+  USOPEN_HERO_EYEBROW: 'March 15–24, {YEAR} · Council Bluffs, IA',
   USOPEN_HERO_TITLE: 'U.S. Open Robotics<br>Event',
   USOPEN_HERO_SUB: 'Four tournaments. Thousands of students. Two weeks of excitement.',
   USOPEN_WEBCAST_URL: 'https://create-webcast.netlify.app/home',
 
-  USOPEN_META_DATES: 'March 16–28, {YEAR}',
+  USOPEN_META_DATES: 'March 15–24, {YEAR}',
   USOPEN_META_VENUE: 'Iowa West Field House',
   USOPEN_META_CITY: 'Council Bluffs, IA',
 
   USOPEN_HS_GAME: '"Pinnacle"',
   USOPEN_HS_GRADES: '9th – 12th',
-  USOPEN_HS_DATES: 'March 16–18',
+  USOPEN_HS_DATES: 'March 18–20',
   USOPEN_HS_FEE: '$900',
   USOPEN_HS_DETAILS: 'Game-based head-to-head robotics challenge for high school students. Teams design, build, and program robots to compete in the "Pinnacle" game. Registration fee covers the full multi-day event including all matches and awards ceremony.',
   USOPEN_HS_REG_URL: 'https://recfevents.org/Events/Details/706',
@@ -505,7 +505,7 @@ const DEFAULTS = {
 
   USOPEN_MS_GAME: '"Pinnacle"',
   USOPEN_MS_GRADES: '6th – 9th',
-  USOPEN_MS_DATES: 'March 19–21',
+  USOPEN_MS_DATES: 'March 15–17',
   USOPEN_MS_FEE: '$900',
   USOPEN_MS_DETAILS: 'Middle school teams compete in the same "Pinnacle" game as high school in a tournament tailored for grades 6–9. Builds foundational STEM skills through hands-on competitive robotics.',
   USOPEN_MS_REG_URL: 'https://recfevents.org/Events/Details/707',
@@ -514,7 +514,7 @@ const DEFAULTS = {
 
   USOPEN_IQMS_GAME: '"Tier Takeover"',
   USOPEN_IQMS_GRADES: '6th – 8th',
-  USOPEN_IQMS_DATES: 'March 26–28',
+  USOPEN_IQMS_DATES: 'March 22–24',
   USOPEN_IQMS_FEE: '$800',
   USOPEN_IQMS_DETAILS: 'An introductory robotics program focused on cooperative play and teamwork. The "Tier Takeover" game emphasizes collaboration and creative problem solving for middle school students.',
   USOPEN_IQMS_REG_URL: 'https://recfevents.org/Events/Details/704',
@@ -523,7 +523,7 @@ const DEFAULTS = {
 
   USOPEN_IQEL_GAME: '"Tier Takeover"',
   USOPEN_IQEL_GRADES: '4th – 6th',
-  USOPEN_IQEL_DATES: 'March 26–28',
+  USOPEN_IQEL_DATES: 'March 22–24',
   USOPEN_IQEL_FEE: '$800',
   USOPEN_IQEL_DETAILS: 'The perfect on-ramp to competitive robotics for elementary students. Teams work together in the "Tier Takeover" game, building teamwork and a love of engineering from an early age.',
   USOPEN_IQEL_REG_URL: 'https://recfevents.org/Events/Details/705',
@@ -725,6 +725,13 @@ function applyConfig(cfg) {
     if (el) el.innerHTML = renderEventDocLinks(cfg, pfx);
   });
 
+  sortTournamentCards(document.getElementById('divisions-grid'), [
+    {id:'achieve-hs', pfx:'hs', dates:'hs-dates', grades:'hs-grades'},
+    {id:'achieve-ms', pfx:'ms', dates:'ms-dates', grades:'ms-grades'},
+    {id:'engage-ms', pfx:'iqms', dates:'iqms-dates', grades:'iqms-grades'},
+    {id:'engage-elem', pfx:'iqel', dates:'iqel-dates', grades:'iqel-grades'},
+  ], cfg.SEASON_YEAR);
+
   // Venue
   document.getElementById('venue-name').textContent    = cfg.USOPEN_VENUE_NAME;
   document.getElementById('venue-desc').textContent    = cfg.USOPEN_VENUE_DESC;
@@ -772,6 +779,34 @@ function applyConfig(cfg) {
   setHref('footer-contact',  cfg.CONTACT_URL);
   setHref('footer-legal',    cfg.LEGAL_URL);
   setHref('footer-board',    cfg.BOARD_URL);
+}
+
+// Tournaments are listed by start date, earliest first. Tournaments that start on the same day go
+// youngest participants first (lowest grades), then Engage Elementary, Engage MS, Achieve MS, Achieve HS.
+// Reads the dates/grades currently shown on the page, so it follows the Google Doc after config loads.
+function sortTournamentCards(container, cards, year) {
+  if (!container) return;
+  const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const AGE_RANK = ['iqel', 'iqms', 'ms', 'hs'];
+  const txt = id => { const el = document.getElementById(id); return el ? el.textContent : ''; };
+  const startKey = s => {
+    const m = /([A-Za-z]{3,})\.?\s+(\d{1,2})\b/.exec(String(s || ''));
+    const mi = m ? MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) : -1;
+    if (mi < 0) return Infinity;
+    const y = Number((/\b(\d{4})\b/.exec(String(s)) || [])[1] || year || 0);
+    return y * 10000 + (mi + 1) * 100 + Number(m[2]);
+  };
+  const gradeKey = s => {
+    const t = String(s || '');
+    const nums = (t.match(/\d+/g) || []).map(Number);
+    if (/\b(K|kindergarten)\b/i.test(t)) nums.unshift(0);
+    return nums.length ? [Math.min(...nums), Math.max(...nums)] : [Infinity, Infinity];
+  };
+  const items = cards.map(c => ({ el: document.getElementById(c.id), d: startKey(txt(c.dates)), g: gradeKey(txt(c.grades)), r: AGE_RANK.indexOf(c.pfx) }))
+                     .filter(it => it.el && it.el.parentNode === container);
+  const sorted = items.slice().sort((a, b) => (a.d - b.d) || (a.g[0] - b.g[0]) || (a.g[1] - b.g[1]) || (a.r - b.r));
+  if (sorted.every((it, i) => it === items[i]) && items.every((it, i) => container.children[i] === it.el)) return;
+  sorted.forEach(it => container.appendChild(it.el));
 }
 
 async function fetchConfig(exportUrl) {
