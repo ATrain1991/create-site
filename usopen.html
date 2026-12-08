@@ -783,6 +783,7 @@ function applyConfig(cfg) {
 
 // Tournaments are listed by start date, earliest first. Tournaments that start on the same day go
 // youngest participants first (lowest grades), then Engage Elementary, Engage MS, Achieve MS, Achieve HS.
+// Exception: Achieve Middle School is always placed before Achieve High School.
 // Reads the dates/grades currently shown on the page, so it follows the Google Doc after config loads.
 function sortTournamentCards(container, cards, year) {
   if (!container) return;
@@ -805,6 +806,11 @@ function sortTournamentCards(container, cards, year) {
   const items = cards.map(c => ({ el: document.getElementById(c.id), d: startKey(txt(c.dates)), g: gradeKey(txt(c.grades)), r: AGE_RANK.indexOf(c.pfx) }))
                      .filter(it => it.el && it.el.parentNode === container);
   const sorted = items.slice().sort((a, b) => (a.d - b.d) || (a.g[0] - b.g[0]) || (a.g[1] - b.g[1]) || (a.r - b.r));
+  // Achieve Middle School always shows before Achieve High School (left / right on desktop, first on phones),
+  // even if the Doc dates would put High School first (portal r20261208-9yazd). They swap places in the list.
+  const iMs = sorted.findIndex(it => it.r === AGE_RANK.indexOf('ms'));
+  const iHs = sorted.findIndex(it => it.r === AGE_RANK.indexOf('hs'));
+  if (iMs > -1 && iHs > -1 && iHs < iMs) { const t = sorted[iHs]; sorted[iHs] = sorted[iMs]; sorted[iMs] = t; }
   if (sorted.every((it, i) => it === items[i]) && items.every((it, i) => container.children[i] === it.el)) return;
   sorted.forEach(it => container.appendChild(it.el));
 }
