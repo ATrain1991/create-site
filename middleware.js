@@ -68,8 +68,10 @@ function loginPage(failed) {
   return page(`<form class="card" id="f" method="post" action="/api/portal/login">
 <h1>Website requests</h1>
 <p>Sign in to send changes for the CREATE website and approve them.</p>
-<label for="pw">Password</label>
-<input id="pw" name="password" type="password" autocomplete="current-password" required autofocus/>
+<label for="nm">Your name</label>
+<input id="nm" name="name" type="text" maxlength="60" autocomplete="name" required autofocus/>
+<label for="pw" style="margin-top:16px">Password</label>
+<input id="pw" name="password" type="password" autocomplete="current-password" required/>
 <button id="b" type="submit">Sign in</button>
 <div class="err${failed ? ' show' : ''}" id="e" role="alert">${failed ? 'That password didn’t work. Please try again.' : ''}</div>
 </form>
@@ -78,7 +80,7 @@ document.getElementById('f').addEventListener('submit',async function(ev){
   ev.preventDefault();var b=document.getElementById('b'),e=document.getElementById('e');
   b.disabled=true;b.textContent='Signing in…';e.className='err';
   try{var r=await fetch('/api/portal/login',{method:'POST',headers:{'Content-Type':'application/json','X-Portal':'1'},
-    body:JSON.stringify({password:document.getElementById('pw').value})});
+    body:JSON.stringify({name:document.getElementById('nm').value,password:document.getElementById('pw').value})});
     if(r.ok){location.replace('/admin');return;}
     var j={};try{j=await r.json();}catch(x){}
     e.textContent=j.error||'Sign-in failed. Please try again.';e.className='err show';

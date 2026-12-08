@@ -12,7 +12,11 @@ const K = {
   bytes: 'portal:bytes',          // STRING total base64 bytes of attached files (quota guard)
   rl: (h) => `portal:rl:${h}`,    // STRING failed-login counter with 15 min TTL
   purge: 'portal:purge-lock',     // STRING set NX for 24h: trash auto-purge runs at most once a day
+  deleted: 'portal:deleted',      // LIST  newest-first log of 'deleted forever' entries {id,title,by,at}, capped at 100
 };
+const DELETED_LOG_MAX = 100;
+const BOT_NAME = 'Site bot';
+const PURGE_NAME = 'Auto-delete (30 days in trash)';
 const UPLOAD_PREFIX = 'portal/uploads/';
 const STORAGE_LIMIT_BYTES = 200 * 1024 * 1024; // free plan holds 256 MB; stop well before
 const STAGE_TTL_SEC = 86400;
@@ -114,10 +118,17 @@ function sessionKeyMaterial() {
 function signPayload(payloadB64) {
   return b64u(crypto.createHmac('sha256', sessionKeyMaterial()).update(payloadB64).digest());
 }
-function makeSessionCookie() {
+// Display name typed at sign-in: trimmed, no control characters, single spaces, max 60 chars.
+// (Always HTML-escaped when shown.)
+function cleanName(v) {
+  return String(v == null ? '' : v).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029]/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+}
+// The name lives inside the signed session cookie (n), so it can't be changed without re-signing.
+function makeSessionCookie(name) {
   const iat = Math.floor(Date.now() / 1000);
   const exp = iat + SESSION_DAYS * 86400;
-  const payload = b64u(JSON.stringify({ u: 'susan', iat, exp }));
+  const payload = b64u(JSON.stringify({ u: 'susan', n: cleanName(name), iat, exp }));
   const value = payload + '.' + signPayload(payload);
   return `${COOKIE}=${value}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`;
 }
@@ -141,6 +152,7 @@ function getSession(req) {
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!data.exp || data.exp < Date.now() / 1000) return null;
+    data.n = cleanName(data.n) || null; // sessions from before names existed have none
     return data;
   } catch (e) { return null; }
 }
@@ -162,7 +174,16 @@ function requireSession(req, res, { write = false } = {}) {
   const s = getSession(req);
   if (!s) { send(res, 401, { error: 'Please sign in again.' }); return null; }
   if (write && !sameOriginWrite(req)) { send(res, 403, { error: 'Blocked (cross-site request).' }); return null; }
+  if (write && !s.n) { send(res, 428, { error: 'Please enter your name first.', needName: true }); return null; }
   return s;
+}
+
+// Activity log entry on a record: {action, by, at}. Legacy records get the array on first write.
+function addActivity(r, action, by, at) {
+  if (!Array.isArray(r.activity)) r.activity = [];
+  r.activity.push({ action, by: by || 'Unknown', at: at || now() });
+  if (r.activity.length > 200) r.activity = r.activity.slice(-200);
+  return r;
 }
 
 function requireBot(req, res) {
@@ -245,7 +266,9 @@ async function listRequestsWithDailyPurge() {
   const pl = redis().pipeline();
   pl.hgetall(K.reqs);
   pl.set(K.purge, now(), { nx: true, ex: 86400 });
-  const [h, lock] = await pl.exec();
+  pl.lrange(K.deleted, 0, DELETED_LOG_MAX - 1);
+  const [h, lock, dl] = await pl.exec();
+  let deleted = (dl || []).map((x) => (typeof x === 'string' ? parse(x) : x)).filter(Boolean);
   let items = hashToRecords(h);
   let purged = 0;
   if (lock === 'OK') {
@@ -253,17 +276,18 @@ async function listRequestsWithDailyPurge() {
     const keep = [];
     for (const r of items) {
       if (r.trashed && r.trashedAt && Date.parse(r.trashedAt) < cutoff) {
-        try { await deleteRequest(r.id, r); purged++; continue; } catch (e) { /* keep; retry tomorrow */ }
+        try { const out = await deleteRequest(r.id, r, PURGE_NAME); deleted.unshift(out.logEntry); purged++; continue; } catch (e) { /* keep; retry tomorrow */ }
       }
       keep.push(r);
     }
     items = keep;
   }
-  return { items, purged };
+  return { items, purged, deleted: deleted.slice(0, DELETED_LOG_MAX) };
 }
 
-// Removes the record and its attachments, and gives their bytes back to the quota (1 transaction).
-async function deleteRequest(id, known) {
+// Removes the record and its attachments, gives their bytes back to the quota, and adds a
+// {id,title,by,at} entry to the capped 'deleted forever' log, all in 1 transaction (1 round trip).
+async function deleteRequest(id, known, by) {
   const rec = known || await getRequest(id);
   const atts = (rec && Array.isArray(rec.attachments)) ? rec.attachments.filter((a) => a.pathname) : [];
   const stored = atts.reduce((n, a) => n + (a.storedBytes || 0), 0);
@@ -271,8 +295,10 @@ async function deleteRequest(id, known) {
   tx.hdel(K.reqs, id);
   if (atts.length) tx.del(...atts.map((a) => K.file(a.pathname)));
   if (stored) tx.decrby(K.bytes, stored);
+  const logEntry = { id, title: rec ? rec.title : null, by: by || 'Unknown', at: now(), createdBy: rec ? (rec.createdBy || null) : null };
+  if (rec) { tx.lpush(K.deleted, JSON.stringify(logEntry)); tx.ltrim(K.deleted, 0, DELETED_LOG_MAX - 1); }
   await tx.exec();
-  return { deleted: 1 + atts.length };
+  return { deleted: 1 + atts.length, logEntry };
 }
 
 // ---------- attachment storage ----------
@@ -355,7 +381,7 @@ function verifyDownload(id, pathname, exp, sig) {
 }
 
 // ---------- routine webhook ----------
-async function notifyRoutine(type, requestId) {
+async function notifyRoutine(type, requestId, by) {
   const secret = process.env.ROUTINE_WEBHOOK_SECRET;
   const at = now();
   if (!secret) return { ok: false, status: 0, at, error: 'ROUTINE_WEBHOOK_SECRET not set' };
@@ -365,7 +391,7 @@ async function notifyRoutine(type, requestId) {
     const r = await fetch(WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ type, requestId }),
+      body: JSON.stringify(by ? { type, requestId, by } : { type, requestId }),
       signal: ctl.signal,
     });
     return { ok: r.ok, status: r.status, at };
@@ -396,6 +422,8 @@ function publicRequest(r) {
     history: r.history || [],
     approval: r.approval || null, liveAt: r.liveAt || null,
     trashed: Boolean(r.trashed), trashedAt: r.trashedAt || null,
+    createdBy: r.createdBy || 'Unknown', trashedBy: r.trashed ? (r.trashedBy || 'Unknown') : null,
+    activity: Array.isArray(r.activity) ? r.activity : [],
     notifyOk: r.lastNotify ? r.lastNotify.ok : null,
   };
 }
@@ -417,7 +445,7 @@ function originOf(req) {
 }
 
 module.exports = {
-  STATUSES, TRASH_DAYS, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, STORAGE_LIMIT_BYTES, COOKIE,
+  STATUSES, TRASH_DAYS, BOT_NAME, cleanName, addActivity, MAX_FILE_BYTES, MAX_FILES, ALLOWED_EXT, UPLOAD_PREFIX, STORAGE_LIMIT_BYTES, COOKIE,
   now, sha256hex, safeEqual, send, readRaw, readJson, clientIp,
   portalConfigured, makeSessionCookie, clearSessionCookie, getSession, requireSession, requireBot, sameOriginWrite,
   validId, newId, getRequest, createRequest, updateRequest, listRequests, listRequestsWithDailyPurge, deleteRequest,

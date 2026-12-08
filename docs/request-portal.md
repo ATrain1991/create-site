@@ -36,6 +36,15 @@ Env var changes only take effect on the **next deployment**.
 - Each failed login waits about 1 s. After 8 failures from one IP in 15 minutes, logins from that IP
   get 429 until the window ends. Counters are kept in Redis `portal:rl:<hash>` with a 15-minute TTL.
 - Cookie-authenticated writes must send the header `X-Portal: 1` and come from the same origin (CSRF guard).
+- **Name:** sign-in also requires "Your name" (trimmed, control characters removed, max 60 chars). The name is
+  stored **inside the signed session cookie** (`n`), so the client can't change it without breaking the signature.
+  Sessions from before this existed have no name. Their writes get HTTP **428** `{needName:true}` until the person
+  enters a name through the inline "What's your name?" prompt (`POST /api/portal/login {action:"setname", name}`,
+  which re-issues the cookie). Reading the list still works for those sessions.
+- Bot/routine writes through the bot token are recorded as **"Site bot"**. Auto-purge of 30-day-old trash is
+  recorded as **"Auto-delete (30 days in trash)"**. Records without a name show **"Unknown"**.
+- The UI shows "Submitted by X · date" on every card, "Trashed by X · date" in Trash, an expandable **Activity**
+  list on each request, "Signed in as X" in the header, and **Recently deleted forever** (up to 100) in the Trash tab.
 - Uploads: PDF, DOC/DOCX, PNG/JPG/GIF/WEBP/HEIC, up to 4 MB each and 6 per message. The browser shrinks
   big photos before upload.
 
@@ -48,6 +57,7 @@ portal:file:<pathname>        STRING base64 of one attachment, e.g. portal:file:
 portal:bytes                  STRING total base64 bytes of attached files (quota guard)
 portal:rl:<hash>              STRING failed-login counter (15-minute TTL)
 portal:purge-lock             STRING set NX for 24h, so trash auto-purge runs at most once a day
+portal:deleted                LIST   newest-first "deleted forever" log: {id,title,by,at,createdBy}, capped at 100
 ```
 
 - **Writes are atomic.** Each record has a version field `v`. Updates read the record, change it, and save it
@@ -57,11 +67,14 @@ portal:purge-lock             STRING set NX for 24h, so trash auto-purge runs at
 - **Free plan limits** (Upstash): 256 MB data, 500K commands/month, 10 GB bandwidth/month, 10 MB max request.
   The free plan has no billing: going over is rate-limited, not charged.
 - **Approximate Redis commands:**
-  - Susan opening /admin: 2 (HGETALL + daily purge lock). There's no background polling. The page refreshes when
+  - Susan opening /admin: 3 (HGETALL + daily purge lock + deleted-forever log, one round trip). There's no background polling. The page refreshes when
     Susan returns to the tab, at most once every 5 minutes, or when she clicks Refresh.
   - New request: about 4. Approve, Request changes, reply, trash or restore: about 4. Upload: 1 per file. Download: 2.
   - Login: 1, plus 1 per failed attempt. Bot list: 1. Bot read: 1. Bot update: 2.
-  - A full e2e run: about 90. Run it once per change, not in a loop.
+  - Delete forever and auto-purge add the log entry in the same transaction (LPUSH+LTRIM), so no extra round trip.
+  - Entering a name in the name prompt: 0 Redis commands (it's stored in the cookie).
+  - A full e2e run: about 95 on Redis (123 counted locally, including login checks and legacy-session checks).
+    Run it once per change, not in a loop.
 
 Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 random characters.
 
@@ -81,12 +94,16 @@ Request IDs look like `r20261205-k3x9m`: `r`, then the Chicago date, then 5 rand
   "v": 7,                              // version for compare-and-set (bumped on every save)
   "attachments": [ { "pathname": "portal/uploads/…/file.pdf", "name": "file.pdf", "size": 1234, "storedBytes": 1648,
                      "contentType": "application/pdf", "at": "…", "by": "susan" } ],
-  "history": [ { "at": "…", "by": "susan|assistant|system", "type": "new|changes|reply|approve|note|status|notify_failed",
+  "history": [ { "at": "…", "by": "susan|assistant|system", "name": "Susan P (the person) or Site bot", "type": "new|changes|reply|approve|trash|restore|note|status|notify_failed",
                  "text": "…", "files": ["file.pdf"] } ],
   "approval": null,                    // set ONLY by Susan's authenticated Approve:
   // "approval": { "approvedAt": "…", "by": "susan", "previewUrl": "<preview she approved>", "commit": "…", "userAgent": "…" },
   "readyAt": "…", "liveAt": null, "liveCommit": null,
   "trashed": false, "trashedAt": null,   // soft delete flag; status is left exactly as it was
+  "createdBy": "Susan P",              // name typed at sign-in (older records: missing -> UI shows "Unknown")
+  "trashedBy": null,                   // name of who moved it to the trash
+  "activity": [ { "action": "created|changes requested|replied|approved|trashed|restored|status: …|note added",
+                  "by": "Susan P|Site bot|Auto-delete (30 days in trash)", "at": "…" } ]
   "lastNotify": { "type": "new", "ok": true, "status": 200, "at": "…" }
 }
 ```
@@ -121,7 +138,7 @@ Each Susan action POSTs this to `https://api2.cursor.sh/automations/webhook/a639
 with `Authorization: Bearer $ROUTINE_WEBHOOK_SECRET`:
 
 ```json
-{ "type": "new" | "changes" | "reply" | "approve" | "trashed" | "restored", "requestId": "r20261205-k3x9m" }
+{ "type": "new" | "changes" | "reply" | "approve" | "trashed" | "restored", "requestId": "r20261205-k3x9m", "by": "Susan P" }
 ```
 
 - `new`, `changes`, `reply`: build or rework the change (see Routine steps).
@@ -131,7 +148,7 @@ with `Authorization: Bearer $ROUTINE_WEBHOOK_SECRET`:
 - **`restored`: leave it alone.** Don't rebuild or change anything. The request returns to the status it had, and Susan
   continues from there (for example, she can still approve a `ready` one).
 
-The payload carries only the ID, so always read the request from the bot API. If the POST fails, the
+`by` is the signed-in person's name (new since Dec 7, 2026). The payload doesn't include the request itself, so always read the request from the bot API. If the POST fails, the
 request still saves. `lastNotify.ok` becomes `false`, a `notify_failed` history entry is added, and Susan
 is asked to tell Alex.
 
@@ -187,7 +204,7 @@ The bot can never set `approved`.
 
 ## Routine steps (do these exactly)
 
-Webhook received: `{type, requestId}`.
+Webhook received: `{type, requestId, by}` (`by` = the signed-in person's name).
 
 0. **If `type` is `trashed` or `restored`: stop here.** For `trashed` you may delete the unmerged `portal-<requestId>` branch
    (`git push origin --delete portal-<requestId>`) if it exists and isn't merged. Never merge it, and don't touch `main`.

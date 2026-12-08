@@ -88,6 +88,24 @@ details.help summary{cursor:pointer;color:var(--muted);font-size:14px}
 .btn-del{background:transparent;color:#ff8a9a;border:1.5px solid rgba(255,138,154,.4);min-height:40px;padding:9px 18px;font-size:14px}
 .btn-del:hover{border-color:#ff8a9a;background:#1c070b}
 .req.trashed{opacity:.92}.req.trashed .req-title{color:rgba(255,255,255,.75)}
+.me{font-size:13px;color:rgba(255,255,255,.55);padding:0 6px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.namebox{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
+.namebox.show{display:flex}
+.namebox .card{width:100%;max-width:400px;background:#0b0b0b;border:1px solid #1f1f1f;border-top:3px solid var(--red);padding:28px 26px}
+.namebox h2{margin:0 0 8px}
+.namebox input{margin-top:4px}
+.namebox .btn{width:100%;margin-top:16px}
+.act{margin-top:4px}.act summary{cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.act ul{list-style:none;border-left:1px solid #2a2a2a;margin-left:6px}
+.act li{position:relative;padding:0 0 10px 18px;font-size:14px;line-height:1.5}
+.act li::before{content:'';position:absolute;left:-5px;top:6px;width:9px;height:9px;border-radius:50%;background:#555}
+.act li .who{font-weight:600}.act li .when{color:rgba(255,255,255,.4);font-size:12px;margin-left:6px}
+.dellog{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+.dellog summary{cursor:pointer;color:var(--muted);font-size:14px}
+.dellog table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.dellog td,.dellog th{text-align:left;padding:8px 6px;border-bottom:1px solid #1a1a1a;vertical-align:top}
+.dellog th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:600}
+.dellog td.t{word-break:break-word}
 .trashnote{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 16px}
 .legend{list-style:none;margin-top:14px;display:grid;gap:10px}
 .legend li{font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:baseline}
@@ -113,6 +131,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   <a class="logo" href="/">CREATE</a>
   <div class="nav-right">
     <a class="linkbtn" href="/" target="_blank" rel="noopener">View site ↗</a>
+    <span class="me" id="me" hidden></span>
     <button class="linkbtn" id="logout" type="button">Sign out</button>
   </div>
 </nav>
@@ -152,6 +171,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   <p class="trashnote" id="trashnote" hidden>Deleted requests wait here. Restore one to put it back exactly as it was. Anything left in the trash for 30 days is deleted for good automatically.</p>
 
   <div id="list"><div class="empty">Loading your requests…</div></div>
+  <details class="dellog" id="dellog" hidden><summary id="dellog-s">Recently deleted forever</summary><div id="dellog-b"></div></details>
 
   <details class="help">
     <summary>What do the statuses mean?</summary>
@@ -184,6 +204,16 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   </details>
 </main>
 <div id="toast" role="status"></div>
+<div class="namebox" id="namebox" role="dialog" aria-modal="true" aria-labelledby="nb-h">
+  <form class="card" id="nb-form">
+    <h2 id="nb-h">What’s your name?</h2>
+    <p class="p-small">So we know who sent each request and who deleted it. You only need to do this once.</p>
+    <label class="f" for="nb-name">Your name</label>
+    <input type="text" id="nb-name" maxlength="60" autocomplete="name"/>
+    <button class="btn btn-primary" id="nb-save" type="submit">Continue</button>
+    <div class="msg bad" id="nb-msg" hidden></div>
+  </form>
+</div>
 <script>window.CREATE={isHttpUrl:function(v){return /^https?:\/\/\S+$/i.test(String(v||'').trim());}};</script>
 <script>
 // ---------------- Change-request portal ----------------
@@ -191,7 +221,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   const MAX_BYTES = 4 * 1024 * 1024, MAX_FILES = 6;
   const OK_EXT = ['pdf','doc','docx','png','jpg','jpeg','gif','webp','heic','heif'];
   const ATTN = { ready: 0, needs_info: 0, problem: 1, submitted: 2, working: 2, approved: 2, live: 3 };
-  const state = { requests: [], open: new Set(), drafts: {}, files: {}, sub: {}, sig: '', view: 'req' };
+  const state = { requests: [], open: new Set(), drafts: {}, files: {}, sub: {}, sig: '', view: 'req', me: null, deleted: [] };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (iso) => { try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT'; } catch (e) { return iso; } };
@@ -206,6 +236,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body, credentials: 'same-origin' });
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 401) { location.reload(); throw new Error('Please sign in again.'); }
+    if (r.status === 428 && j.needName) showNamePrompt();
     if (!r.ok) { const err = new Error(j.error || ('Something went wrong (' + r.status + ').')); err.data = j; throw err; }
     return j;
   }
@@ -285,7 +316,18 @@ code{background:#151515;padding:1px 5px;font-size:13px}
       '<ul class="files" id="' + key + '-list"></ul>' +
       '<div class="form-actions"><button class="btn btn-primary" data-act="' + kind + '" data-id="' + id + '">' + esc(btn) + '</button></div></div>';
   }
-  function whoLabel(h) { return h.by === 'susan' ? 'You' : h.by === 'assistant' ? 'Assistant' : 'Update'; }
+  function whoLabel(h) { if (h.name) return h.name; return h.by === 'susan' ? 'Unknown' : (h.by === 'assistant' || h.by === 'system') ? 'Site bot' : 'Update'; }
+  function cap(a) { a = String(a || ''); return a.charAt(0).toUpperCase() + a.slice(1); }
+  function showNamePrompt() { $('namebox').classList.add('show'); setTimeout(() => $('nb-name').focus(), 50); }
+  function renderMe() { const el = $('me'); el.hidden = !state.me; el.textContent = state.me ? 'Signed in as ' + state.me : ''; }
+  function renderDeletedLog() {
+    const box = $('dellog'); box.hidden = state.view !== 'trash';
+    const d = state.deleted || [];
+    $('dellog-s').textContent = 'Recently deleted forever (' + d.length + ')';
+    $('dellog-b').innerHTML = d.length ? '<table><thead><tr><th>Request</th><th>Deleted by</th><th>When</th></tr></thead><tbody>' +
+      d.map((e) => '<tr><td class="t">' + esc(e.title || e.id) + '</td><td>' + esc(e.by || 'Unknown') + '</td><td>' + esc(fmt(e.at)) + '</td></tr>').join('') +
+      '</tbody></table>' : '<p class="p-small" style="margin-top:10px">Nothing has been deleted forever yet.</p>';
+  }
   function histText(h) {
     const t = { new: 'Sent the request', changes: 'Asked for changes', reply: 'Replied', approve: 'Approved — go live', trash: 'Moved to the trash', restore: 'Restored from the trash' }[h.type];
     let s = (h.type === 'approve' || h.type === 'trash' || h.type === 'restore') ? t : (h.text || t || '');
@@ -297,7 +339,8 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     const attn = r.status === 'ready' || r.status === 'needs_info';
     let h = '<div class="req' + (open ? ' open' : '') + (attn && !r.trashed ? ' attn' : '') + (r.trashed ? ' trashed' : '') + '" id="req-' + r.id + '">' +
       '<button class="req-head" type="button" data-toggle="' + r.id + '" aria-expanded="' + open + '"><div><div class="req-title">' + esc(r.title) + '</div>' +
-      '<div class="req-meta">Sent ' + esc(fmt(r.createdAt)) + (r.updatedAt && r.updatedAt !== r.createdAt ? ' · updated ' + esc(fmt(r.updatedAt)) : '') + '</div></div>' +
+      '<div class="req-meta">Submitted by ' + esc(r.createdBy || 'Unknown') + ' · ' + esc(fmt(r.createdAt)) + '</div>' +
+      (r.trashed ? '<div class="req-meta">Trashed by ' + esc(r.trashedBy || 'Unknown') + (r.trashedAt ? ' · ' + esc(fmt(r.trashedAt)) : '') + '</div>' : '') + '</div>' +
       '<span class="chip s-' + esc(r.status) + '">' + esc(r.statusLabel) + '</span><span class="chev">▶</span></button><div class="req-body">';
     if (r.trashed) {
       h += '<div class="callout red"><p><b>In the trash' + (r.trashedAt ? ' since ' + esc(fmt(r.trashedAt)) : '') + '.</b> Nothing will happen with it while it’s here. Restore it to put it back as it was (' + esc(r.statusLabel) + ').</p>' +
@@ -314,6 +357,10 @@ code{background:#151515;padding:1px 5px;font-size:13px}
       h += '<h3>History</h3><ul class="thread">' + r.history.slice().reverse().map((x) =>
         '<li class="by-' + esc(x.by) + '"><span class="who">' + esc(whoLabel(x)) + '</span><span class="when">' + esc(fmt(x.at)) + '</span><div class="txt">' + esc(histText(x)) + '</div></li>').join('') + '</ul>';
     }
+    if (r.activity && r.activity.length) {
+      h += '<details class="act"><summary>Activity (' + r.activity.length + ')</summary><ul>' + r.activity.slice().reverse().map((a) =>
+        '<li><span class="who">' + esc(cap(a.action)) + '</span> by ' + esc(a.by || 'Unknown') + '<span class="when">' + esc(fmt(a.at)) + '</span></li>').join('') + '</ul></details>';
+    }
     if (!r.trashed) h += '<div class="req-foot"><button class="btn btn-del" type="button" data-act="trash" data-id="' + r.id + '">Delete</button></div>';
     return h + '</div></div>';
   }
@@ -321,6 +368,7 @@ code{background:#151515;padding:1px 5px;font-size:13px}
     state.view = v;
     document.querySelectorAll('.tab').forEach((t) => { const on = t.dataset.tab === v; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     $('trashnote').hidden = v !== 'trash';
+    renderDeletedLog();
     render();
   }
   function render() {
@@ -336,16 +384,31 @@ code{background:#151515;padding:1px 5px;font-size:13px}
   async function load(quiet) {
     try {
       const j = await api('/api/portal/requests');
-      const sig = JSON.stringify(j.requests);
+      const sig = JSON.stringify([j.requests, j.deleted || []]);
+      state.me = j.me || null; renderMe();
+      if (!state.me) showNamePrompt();
       if (sig === state.sig) return;
+      state.deleted = j.deleted || [];
       state.sig = sig; state.requests = j.requests;
       if (j.purged) toast(j.purged + ' old request' + (j.purged === 1 ? '' : 's') + ' removed from the trash (30 days).');
       if (quiet && document.activeElement && document.activeElement.closest && document.activeElement.closest('#list textarea')) return;
-      render();
+      render(); renderDeletedLog();
     } catch (e) { if (!quiet) $('list').innerHTML = '<div class="msg bad">' + esc(e.message) + '</div>'; }
   }
 
   // ---- events ----
+  $('nb-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('nb-name').value.trim(), msg = $('nb-msg'), btn = $('nb-save');
+    msg.hidden = true;
+    if (!name) { msg.textContent = 'Please enter your name.'; msg.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const j = await api('/api/portal/login', { method: 'POST', json: { action: 'setname', name } });
+      state.me = j.name; renderMe(); $('namebox').classList.remove('show'); toast('Thanks, ' + j.name + '!');
+    } catch (err) { msg.textContent = err.message; msg.hidden = false; }
+    btn.disabled = false;
+  });
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setView(t.dataset.tab)));
   $('new-btn').addEventListener('click', () => { const f = $('new-form'); f.hidden = !f.hidden; if (!f.hidden) $('nr-title').focus(); });
   $('nr-cancel').addEventListener('click', () => { $('new-form').hidden = true; });

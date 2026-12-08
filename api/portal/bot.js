@@ -3,6 +3,7 @@
 //   GET    /api/portal/bot?id=<id>         -> {request: full record, attachments with 1-hour downloadUrl}
 //   POST   /api/portal/bot  {id, status?, previewUrl?, note?, branch?, commit?, liveCommit?}
 //   DELETE /api/portal/bot?id=<id>         -> delete the request JSON and its attachments
+// Bot writes are logged in history/activity as "Site bot".
 // Rules: writes to a trashed request are rejected with 409. The bot can't set "approved" (only Susan can); "ready" needs a previewUrl and clears any old
 // approval; "live" needs a recorded approval; "needs_info" needs a note (the question for Susan).
 const P = require('../_lib/portal');
@@ -35,7 +36,7 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'DELETE') {
       if (!P.validId(qid)) return P.send(res, 400, { error: 'id required' });
-      const out = await P.deleteRequest(qid);
+      const out = await P.deleteRequest(qid, null, P.BOT_NAME);
       return P.send(res, 200, { ok: true, ...out });
     }
 
@@ -64,12 +65,13 @@ module.exports = async function handler(req, res) {
       if (s && s !== r.status) {
         if (s === 'ready') { r.approval = null; r.readyAt = at; }
         if (s === 'live') { r.liveAt = at; if (body.liveCommit) r.liveCommit = String(body.liveCommit).slice(0, 64); }
-        r.history.push({ at, by: 'system', type: 'status', text: `Status: ${P.STATUSES[s]}`, status: s });
+        r.history.push({ at, by: 'system', name: P.BOT_NAME, type: 'status', text: `Status: ${P.STATUSES[s]}`, status: s });
+        P.addActivity(r, `status: ${P.STATUSES[s]}`, P.BOT_NAME, at);
         r.status = s;
       }
       if (note !== undefined) {
         r.note = note || null;
-        if (note) r.history.push({ at, by: 'assistant', type: 'note', text: note });
+        if (note) { r.history.push({ at, by: 'assistant', name: P.BOT_NAME, type: 'note', text: note }); P.addActivity(r, 'note added', P.BOT_NAME, at); }
       }
       return r;
     });

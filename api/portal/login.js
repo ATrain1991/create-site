@@ -1,4 +1,5 @@
-// POST /api/portal/login   {password}  -> sets the 30-day httpOnly session cookie
+// POST /api/portal/login   {password, name}  -> sets the 30-day httpOnly session cookie (name signed inside it)
+// POST /api/portal/login   {action:"setname", name}  (signed in, no name yet) -> re-issues the cookie with the name
 // POST /api/portal/login   {action:"logout"} -> clears it
 // Failed logins: ~1s delay each, and max 8 failures per IP per 15 minutes (429 after).
 // Redis: 1 command per attempt (GET), +1 per failure (INCR+EXPIRE), +1 on success after failures (DEL).
@@ -33,6 +34,21 @@ module.exports = async function handler(req, res) {
     return P.send(res, 403, { error: 'Blocked' });
   }
 
+  if (body.action === 'setname') {
+    if (!P.sameOriginWrite(req)) return P.send(res, 403, { error: 'Blocked' });
+    const s = P.getSession(req);
+    if (!s) return P.send(res, 401, { error: 'Please sign in again.' });
+    const nm = P.cleanName(body.name);
+    if (!nm) return P.send(res, 400, { error: 'Please enter your name.' });
+    return P.send(res, 200, { ok: true, name: nm }, { 'Set-Cookie': P.makeSessionCookie(nm) });
+  }
+
+  const name = P.cleanName(body.name);
+  if (!name) {
+    if (isForm) { res.statusCode = 303; res.setHeader('Location', '/admin?login=noname'); return res.end(); }
+    return P.send(res, 400, { error: 'Please enter your name.' });
+  }
+
   const key = P.sha256hex('login|' + P.clientIp(req)).slice(0, 32);
   let fails = 0;
   try { fails = await P.getFailCount(key); } catch (e) { /* storage down: still allow the password check */ }
@@ -50,8 +66,8 @@ module.exports = async function handler(req, res) {
 
   if (fails) { try { await P.clearFails(key); } catch (e) { /* ignore */ } }
   if (isForm) {
-    res.statusCode = 303; res.setHeader('Set-Cookie', P.makeSessionCookie()); res.setHeader('Location', '/admin');
+    res.statusCode = 303; res.setHeader('Set-Cookie', P.makeSessionCookie(name)); res.setHeader('Location', '/admin');
     res.setHeader('Cache-Control', 'no-store'); return res.end();
   }
-  return P.send(res, 200, { ok: true }, { 'Set-Cookie': P.makeSessionCookie() });
+  return P.send(res, 200, { ok: true }, { 'Set-Cookie': P.makeSessionCookie(name) });
 };
