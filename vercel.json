@@ -412,6 +412,21 @@
       "source": "/images/IMG_1650_000.JPG",
       "destination": "/images/mission-event-floor-1360.jpg",
       "permanent": true
+    },
+    {
+      "source": "/documents/USOMentoroftheYear-NominationForm-3.pdf",
+      "destination": "/documents/CREATE-Mentor-of-the-Year-Nomination-Form.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/documents/USOMentoroftheYear-NominationForm-2.pdf",
+      "destination": "/documents/CREATE-Mentor-of-the-Year-Nomination-Form.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/documents/USOMentoroftheYear-NominationForm-3_000.pdf",
+      "destination": "/documents/CREATE-Mentor-of-the-Year-Nomination-Form.pdf",
+      "permanent": false
     }
   ]
 }
