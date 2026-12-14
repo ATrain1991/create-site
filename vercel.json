@@ -44,6 +44,16 @@
   ],
   "redirects": [
     {
+      "source": "/documents/USOTeacheroftheYear-NominationForm-2.pdf",
+      "destination": "/documents/CREATE-Teacher-of-the-Year-Nomination-Form.pdf",
+      "permanent": false
+    },
+    {
+      "source": "/documents/USOTeacheroftheYear-NominationForm-2_000.pdf",
+      "destination": "/documents/CREATE-Teacher-of-the-Year-Nomination-Form.pdf",
+      "permanent": false
+    },
+    {
       "source": "/documents/2015CREATEU.S.OpenRoboticsChampionship.pdf",
       "destination": "/documents/2015CREATEU.S.OpenRoboticsEvent.pdf",
       "permanent": true
